@@ -301,6 +301,17 @@
       }
       #black.on p { animation: vanishfade 1.5s ease-in-out both; }
       @keyframes vanishfade { 0% { opacity: 0; } 25% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+      /* realm title card (2026-12-28): hidden until the vanish line finishes,
+         then shown on the same black via .title-on for a ~2s title animation */
+      #black .realm-title { display: none; margin: 0; }
+      #black.title-on p { display: none; }
+      #black.title-on .realm-title { display: block; animation: titlecard 2s ease-in-out both; }
+      @keyframes titlecard {
+        0% { opacity: 0; transform: scale(.92); }
+        18% { opacity: 1; transform: scale(1); }
+        78% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.03); }
+      }
 
       /* ---------- grab vignette + slash flash ---------- */
       #vignette {
@@ -606,7 +617,7 @@
       <div id="flash"></div>
       <div id="teleport"></div>
       <div id="seg-label"></div>
-      <div id="black"><p>She vanished&hellip;</p></div>
+      <div id="black"><p>She vanished&hellip;</p><h1 class="game-title realm-title" id="realm-title">PARALLAX <span class="gold">RELM</span></h1></div>
 
       <div id="hud">
         <div class="hud-row">
@@ -1034,7 +1045,16 @@
          LOW THREE-QUARTER. Every prompt rides a prompt star: it streaks
          in from a wall and arrives exactly as the prompt's 0.7s window
          empties — a caught DODGE means he dodges and it streaks past; a
-         caught BLOCK deflects it off the shield in sparks; a miss hits. */
+         caught BLOCK deflects it off the shield in sparks; a miss hits.
+         CINEMATIC RESTYLE (2026-12-28): all layers and sprite frames
+         repainted in the heightened shonen cut — richer saturation, sharp
+         cel shading, violet rim light, the low three-quarter at a true
+         low hero angle, dodge cloaks whipping in huge arcs — and the
+         canvas gained live cinematic effects: speed-line flares on prompt
+         spawns and near-misses, glowing star trails with hot cores on
+         curved/spiral-capable paths, a white-gold impact flash with a
+         fat spark burst on caught BLOCKs, and spark bursts where stars
+         strike walls and floor. Tuning untouched. */
       var PX_ANGLES = ["side", "toward", "away", "tq"];
       var PX_SEG_MS = 8000;
       var pxCtx = trapCanvas.getContext("2d");
@@ -1058,6 +1078,7 @@
         on: false, raf: 0, lastTs: 0, W: 0, H: 0,
         order: [], idx: 0, segStart: 0, fade: 0, snap: null,
         off: { far: 0, mid: 0, floor: 0 }, stars: [], parts: [], wisps: [],
+        flares: [], flashes: [],
         starTimer: 0, pstar: null, mode: "run", dodgeT0: 0,
         samX: 0, samY: 0, pillars: []
       };
@@ -1105,6 +1126,57 @@
         for (var i = 0; i < (n || 16); i++) {
           var a = Math.random() * 6.29, sp = 70 + Math.random() * 230;
           px.parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: 1, col: col });
+        }
+      }
+      /* Cinematic speed-line flare (2026-12-28 restyle): radiating lines
+         burst briefly from a focal point — a prompt spawn, a near-miss,
+         a star getting through — then fade fast. Never a standing overlay. */
+      function pxFlare(x, y, pow, col) {
+        px.flares.push({ x: x, y: y, t0: performance.now(), dur: 230 + Math.random() * 130,
+          n: 14 + Math.floor(Math.random() * 8), pow: pow || 1, rot: Math.random() * 6.29,
+          seed: Math.random() * 100, col: col || "196,168,255" });
+      }
+      function pxDrawFlares(now) {
+        var c = pxCtx;
+        px.flares = px.flares.filter(function (f) { return now - f.t0 < f.dur; });
+        for (var i = 0; i < px.flares.length; i++) {
+          var f = px.flares[i], t = (now - f.t0) / f.dur;
+          var a = Math.pow(1 - t, 2) * 0.8;
+          var reach = (70 + f.pow * 150) * (0.3 + 0.7 * t);
+          c.save();
+          c.globalCompositeOperation = "lighter";
+          c.lineCap = "round";
+          for (var k = 0; k < f.n; k++) {
+            var ang = f.rot + (k / f.n) * 6.283 + Math.sin(f.seed + k * 2.7) * 0.14;
+            var ln = reach * (0.55 + 0.45 * Math.abs(Math.sin(f.seed * 3 + k * 1.93)));
+            var x0 = f.x + Math.cos(ang) * ln * 0.25, y0 = f.y + Math.sin(ang) * ln * 0.25;
+            var x1 = f.x + Math.cos(ang) * ln, y1 = f.y + Math.sin(ang) * ln;
+            c.strokeStyle = "rgba(" + f.col + "," + (a * (0.45 + 0.55 * Math.abs(Math.sin(k * 2.3 + f.seed)))) + ")";
+            c.lineWidth = 1.6 + f.pow * 1.1;
+            c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+          }
+          c.restore();
+        }
+      }
+      /* Impact flash: a white-gold radial pop at a caught BLOCK, ~190ms. */
+      function pxFlash(x, y, r) {
+        px.flashes.push({ x: x, y: y, t0: performance.now(), dur: 190, r: r || 130 });
+      }
+      function pxDrawFlashes(now) {
+        var c = pxCtx;
+        px.flashes = px.flashes.filter(function (f) { return now - f.t0 < f.dur; });
+        for (var i = 0; i < px.flashes.length; i++) {
+          var f = px.flashes[i], t = (now - f.t0) / f.dur;
+          var r = f.r * (0.55 + 0.45 * t);
+          var g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+          g.addColorStop(0, "rgba(255,255,244," + (0.95 * (1 - t)) + ")");
+          g.addColorStop(0.35, "rgba(255,222,130," + (0.55 * (1 - t)) + ")");
+          g.addColorStop(1, "rgba(255,190,80,0)");
+          c.save();
+          c.globalCompositeOperation = "lighter";
+          c.fillStyle = g;
+          c.fillRect(f.x - r, f.y - r, r * 2, r * 2);
+          c.restore();
         }
       }
       function pxFigure(frames, cx, feetY, sH, lean) {
@@ -1232,6 +1304,9 @@
         var fromLeft = Math.random() < 0.5;
         px.stars.push({ x: fromLeft ? -24 : px.W + 24, y: px.H * (0.2 + Math.random() * 0.42),
           vx: (fromLeft ? 1 : -1) * (260 + Math.random() * 180), vy: 0, rot: 0, vr: (Math.random() - 0.5) * 16,
+          // ~45% of ambient stars arc on a curved, spiralling path instead
+          // of flying ruler-straight, like the reference's star spiral
+          curve: Math.random() < 0.45 ? (0.35 + Math.random() * 0.85) * (Math.random() < 0.5 ? -1 : 1) : 0,
           r: 11 + Math.random() * 6, trail: [], defl: false });
       }
       function pxLaunchPromptStar(kind, tx, ty, durMs) {
@@ -1242,15 +1317,25 @@
         else if (wall === 1) { sx = W + 30; sy = ty + (Math.random() * 120 - 60); }
         else { sx = tx + (Math.random() * 120 - 60); sy = -30; }
         px.pstar = { kind: kind, x: sx, y: sy, sx: sx, sy: sy, tx: tx, ty: ty,
-          t0: performance.now(), dur: durMs, state: "fly", rot: 0, vx: 0, vy: 0, r: 13, trail: [] };
+          t0: performance.now(), dur: durMs, state: "fly", rot: 0, vx: 0, vy: 0, r: 13, trail: [],
+          // most prompt stars bow out on a curved arc on their way in
+          curve: Math.random() < 0.6 ? (50 + Math.random() * 130) * (Math.random() < 0.5 ? -1 : 1) : 0 };
+        pxFlare(tx, ty, 0.85); // speed lines flare at the target as the prompt spawns
       }
       function pxPlayDodge() { px.mode = "dodge"; px.dodgeT0 = performance.now(); }
       function pxDodgeCaught() {
         pxPlayDodge();
         if (px.pstar && px.pstar.state === "fly") { px.pstar.state = "pass"; px.pstar.t0 = performance.now(); }
+        var sp = pxSamuraiPos();
+        pxFlare(sp.x, sp.y, 1.05); // near-miss: the star streaks past him, lines flare
       }
       function pxBlockCaught(x, y) {
-        pxBurst(x, y, "#ffe98a", 18);
+        // caught BLOCK: a real impact — white-gold flash, a fat spark burst
+        // and a speed-line flare off the shield, bigger than a plain deflect
+        pxFlash(x, y, 140);
+        pxFlare(x, y, 1.25, "255,222,140");
+        pxBurst(x, y, "#ffe98a", 30);
+        pxBurst(x, y, "#ffffff", 10);
         if (px.pstar) {
           px.pstar.x = x; px.pstar.y = y;
           px.pstar.state = "deflect";
@@ -1296,55 +1381,99 @@
         else if (ang === "tq") pxDrawTq(dt, now);
         else if (ang === "toward") pxDrawCorridor(dt, now, 1);
         else pxDrawCorridor(dt, now, -1);
-        // ambient stars: live projectiles with trails, deflecting off him
+        // ambient stars: live projectiles with long glowing trails,
+        // some arcing on curved spiral paths, deflecting off him
         px.starTimer -= dt;
         if (px.starTimer <= 0) { pxSpawnAmbient(); px.starTimer = 0.5 + Math.random() * 0.85; }
-        px.stars = px.stars.filter(function (st) { return st.x > -50 && st.x < W + 50 && st.y < H + 40; });
+        px.stars = px.stars.filter(function (st) {
+          if (st.x > -50 && st.x < W + 50 && st.y > -60 && st.y < H + 40) return true;
+          // a star striking the floor or a wall bursts in sparks on its way out
+          if (st.y >= H + 40) pxBurst(Math.max(6, Math.min(W - 6, st.x)), H - 8, "#c4b5fd", 10);
+          else if (st.x <= -50 || st.x >= W + 50) pxBurst(st.x <= -50 ? 5 : W - 5, Math.max(10, Math.min(H - 10, st.y)), "#c4b5fd", 8);
+          return false;
+        });
         for (var si = 0; si < px.stars.length; si++) {
           var st = px.stars[si];
           st.trail.push({ x: st.x, y: st.y });
-          if (st.trail.length > 9) st.trail.shift();
-          st.x += st.vx * dt; st.rot += st.vr * dt;
+          if (st.trail.length > 16) st.trail.shift();
+          if (st.defl) { st.y += st.vy * dt; st.vy += 500 * dt; st.x += st.vx * dt; }
+          else if (st.curve) {
+            var ca = Math.cos(st.curve * dt), sa = Math.sin(st.curve * dt);
+            var nvx = st.vx * ca - st.vy * sa, nvy = st.vx * sa + st.vy * ca;
+            st.vx = nvx; st.vy = nvy;
+            st.x += st.vx * dt; st.y += st.vy * dt;
+          } else st.x += st.vx * dt;
+          st.rot += st.vr * dt;
+          // the trail: a glowing streak, faint tail to a bright hot core
           c.save();
-          for (var ti = 0; ti < st.trail.length; ti++) {
-            var tp = st.trail[ti];
-            c.globalAlpha = (ti / st.trail.length) * 0.30;
-            c.fillStyle = "#c4b5fd";
-            c.beginPath(); c.arc(tp.x, tp.y, st.r * 0.45 * (ti / st.trail.length), 0, 7); c.fill();
+          c.globalCompositeOperation = "lighter";
+          c.lineCap = "round";
+          for (var ti = 1; ti < st.trail.length; ti++) {
+            var tp0 = st.trail[ti - 1], tp = st.trail[ti], fr = ti / st.trail.length;
+            c.strokeStyle = "rgba(150,110,255," + (fr * 0.34) + ")";
+            c.lineWidth = st.r * 0.95 * fr;
+            c.beginPath(); c.moveTo(tp0.x, tp0.y); c.lineTo(tp.x, tp.y); c.stroke();
+            c.strokeStyle = "rgba(226,214,255," + (fr * 0.5) + ")";
+            c.lineWidth = st.r * 0.34 * fr;
+            c.beginPath(); c.moveTo(tp0.x, tp0.y); c.lineTo(tp.x, tp.y); c.stroke();
           }
           c.restore();
+          c.save();
+          c.shadowColor = "rgba(167,139,250,.95)"; c.shadowBlur = 14;
           pxStarShape(st.x, st.y, st.r, st.rot);
+          c.restore();
           if (!st.defl && Math.abs(st.x - px.samX) < 26 && Math.abs(st.y - px.samY) < H * 0.18) {
             st.defl = true; st.vx = -st.vx * 0.55; st.vy = -260 - Math.random() * 120;
             pxBurst(st.x, st.y, "#ffe98a", 12);
+            pxFlare(st.x, st.y, 0.7); // near-miss flare as it ricochets off him
           }
-          if (st.defl) { st.y += st.vy * dt; st.vy += 500 * dt; }
         }
         // the prompt star: timed to arrive exactly as its window empties
         var ps = px.pstar;
         if (ps) {
           if (ps.state === "fly") {
             var pr = Math.min(1, (now - ps.t0) / ps.dur);
-            var nx = ps.sx + (ps.tx - ps.sx) * pr, ny = ps.sy + (ps.ty - ps.sy) * pr;
+            // the flight bows out on a curved arc (perpendicular sine bow),
+            // still arriving exactly as the prompt window empties
+            var fdx = ps.tx - ps.sx, fdy = ps.ty - ps.sy;
+            var fln = Math.sqrt(fdx * fdx + fdy * fdy) || 1;
+            var bow = Math.sin(pr * Math.PI) * (ps.curve || 0);
+            var nx = ps.sx + fdx * pr + (-fdy / fln) * bow;
+            var ny = ps.sy + fdy * pr + (fdx / fln) * bow;
             ps.vx = dt > 0 ? (nx - ps.x) / dt : 0; ps.vy = dt > 0 ? (ny - ps.y) / dt : 0;
             ps.x = nx; ps.y = ny; ps.rot += dt * 16;
             ps.trail.push({ x: ps.x, y: ps.y });
-            if (ps.trail.length > 10) ps.trail.shift();
-            if (pr >= 1) { pxBurst(ps.tx, ps.ty, "#ff8080", 14); px.pstar = null; }
+            if (ps.trail.length > 18) ps.trail.shift();
+            if (pr >= 1) { pxBurst(ps.tx, ps.ty, "#ff8080", 14); pxFlare(ps.tx, ps.ty, 1.15, "255,130,130"); px.pstar = null; }
           } else if (ps.state === "pass") {
             ps.x += ps.vx * dt; ps.y += ps.vy * dt; ps.rot += dt * 16;
-            if (now - ps.t0 > 300) px.pstar = null;
+            ps.trail.push({ x: ps.x, y: ps.y });
+            if (ps.trail.length > 18) ps.trail.shift();
+            if (ps.x < -30 || ps.x > W + 30 || ps.y < -30 || ps.y > H + 30) {
+              pxBurst(Math.max(5, Math.min(W - 5, ps.x)), Math.max(8, Math.min(H - 8, ps.y)), "#c4b5fd", 8);
+              px.pstar = null;
+            }
+            else if (now - ps.t0 > 300) px.pstar = null;
           } else if (ps.state === "deflect") {
             ps.x += ps.vx * dt; ps.y += ps.vy * dt; ps.vy += 900 * dt; ps.rot += dt * 20;
-            if (now - ps.t0 > 420) px.pstar = null;
+            ps.trail.push({ x: ps.x, y: ps.y });
+            if (ps.trail.length > 18) ps.trail.shift();
+            if (ps.y > H + 16) { pxBurst(ps.x, H - 8, "#ffe98a", 10); px.pstar = null; }
+            else if (now - ps.t0 > 420) px.pstar = null;
           }
           if (px.pstar) {
+            // the prompt star's trail: a long glowing streak with a hot core
             c.save();
-            for (var qi = 0; qi < ps.trail.length; qi++) {
-              var qp = ps.trail[qi];
-              c.globalAlpha = (qi / ps.trail.length) * 0.35;
-              c.fillStyle = "#ffd7d7";
-              c.beginPath(); c.arc(qp.x, qp.y, ps.r * 0.5 * (qi / ps.trail.length), 0, 7); c.fill();
+            c.globalCompositeOperation = "lighter";
+            c.lineCap = "round";
+            for (var qi = 1; qi < ps.trail.length; qi++) {
+              var qp0 = ps.trail[qi - 1], qp = ps.trail[qi], qf = qi / ps.trail.length;
+              c.strokeStyle = "rgba(255,110,110," + (qf * 0.38) + ")";
+              c.lineWidth = ps.r * 1.05 * qf;
+              c.beginPath(); c.moveTo(qp0.x, qp0.y); c.lineTo(qp.x, qp.y); c.stroke();
+              c.strokeStyle = "rgba(255,236,236," + (qf * 0.55) + ")";
+              c.lineWidth = ps.r * 0.36 * qf;
+              c.beginPath(); c.moveTo(qp0.x, qp0.y); c.lineTo(qp.x, qp.y); c.stroke();
             }
             c.restore();
             c.save();
@@ -1362,6 +1491,9 @@
           c.fillRect(pp.x - 2, pp.y - 2, 4, 4);
         }
         c.globalAlpha = 1;
+        // cinematic layer: impact flashes and speed-line flares ride on top
+        pxDrawFlashes(now);
+        pxDrawFlares(now);
         // segment crossfade: the old angle's last frame melts away
         if (px.fade > 0 && px.snap) {
           c.save();
@@ -1379,6 +1511,7 @@
         px.segStart = performance.now();
         px.lastTs = performance.now();
         px.stars = []; px.parts = []; px.pstar = null; px.mode = "run"; px.fade = 0;
+        px.flares = []; px.flashes = [];
         pxResize();
         trapCanvas.classList.add("on");
         cancelAnimationFrame(px.raf);
@@ -1389,7 +1522,7 @@
         px.on = false;
         cancelAnimationFrame(px.raf);
         trapCanvas.classList.remove("on");
-        px.pstar = null; px.stars = []; px.parts = [];
+        px.pstar = null; px.stars = []; px.parts = []; px.flares = []; px.flashes = [];
       }
 
       /* ================= face-off battle film: chained segments =================
@@ -1646,19 +1779,26 @@
         // 1) black card: "She vanished…"
         state = "black";
         black.classList.remove("on");
+        black.classList.remove("title-on");
         void black.offsetWidth; // restart the line's fade animation
         black.classList.add("on");
         later(function () {
-          black.classList.remove("on");
-          // 2) fade into the doorway film: the closed door, pushing in, alive
-          state = "reveal";
-          doorZoom.className = "";
-          doorZoom.id = "door-zoom";
-          setZoom("scale(1)", "none");
-          layerDoor.classList.add("on");
-          try { vidClosed.currentTime = 0; } catch (e) {}
-          var p = vidClosed.play(); if (p && p.catch) p.catch(function () {});
-          later(sceneGlow, 2300);
+          // 1b) title card on the same black: hide the vanish line, fade the
+          // realm title in for ~2s (fade/scale in, hold, fade out)
+          black.classList.add("title-on");
+          later(function () {
+            black.classList.remove("on");
+            black.classList.remove("title-on");
+            // 2) fade into the doorway film: the closed door, pushing in, alive
+            state = "reveal";
+            doorZoom.className = "";
+            doorZoom.id = "door-zoom";
+            setZoom("scale(1)", "none");
+            layerDoor.classList.add("on");
+            try { vidClosed.currentTime = 0; } catch (e) {}
+            var p = vidClosed.play(); if (p && p.catch) p.catch(function () {});
+            later(sceneGlow, 2300);
+          }, 2000);
         }, 1500);
       }
 
@@ -2569,6 +2709,7 @@
         clearSegmentFx();
         resetZombieFx();
         black.classList.remove("on");
+        black.classList.remove("title-on");
         doorZoom.className = "";
         doorZoom.id = "door-zoom";
         setZoom("scale(1)", "none");
