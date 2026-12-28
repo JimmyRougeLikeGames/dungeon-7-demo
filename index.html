@@ -635,7 +635,7 @@
         <p class="game-sub">&mdash; THE DOOR &mdash;</p>
         <p class="premise">The Mystic Shadow's HP hit zero &mdash; and she <strong>vanished</strong>. Not dead. She teleported&hellip; and past Dungeon 6, a door is standing where no door should be. Doors in her world are <strong>hungry</strong>.</p>
         <button class="btn" id="start-btn" type="button">PLAY PREVIEW</button>
-        <p class="howto">When a prompt flashes, hit it before its ring runs out &mdash; tap it, swipe its way, or use the arrow keys.<br />Dodge the tentacle chase, then you are teleported to a <strong>trap room</strong>: ninja stars fly from the walls and the dodge and block prompts pop up anywhere on screen &mdash; catch 18 of them. Survive and the run <strong>keeps going</strong>, back to the chase, then the <strong>face-off</strong>: three special zombies &mdash; one with a <strong>fire sword</strong>, one throwing <strong>ninja stars</strong>, one fighting <strong>karate</strong> &mdash; and they attack <strong>together, in waves</strong>: dodge one while you block another's stars. <strong>Strike</strong> each in its recovery &mdash; 3 strikes drops each one. The fight runs in <strong>40-second rounds</strong> that chain one into the next, strikes and hits carried over, until all three are down. Lose the fight and it's <strong>back to the beginning of the demo</strong>. The run is endless and random every loop &middot; 3 grabs in the chase or 3 hits in any stretch and it eats you.</p>
+        <p class="howto">When a prompt flashes, hit it before its ring runs out &mdash; tap it, swipe its way, or use the arrow keys.<br />Dodge the tentacle chase, then you are teleported to a <strong>trap room</strong> &mdash; a straight run-through: the run carries you through the chamber on film, nothing to tap and nothing to dodge, until the run <strong>keeps going</strong>, back to the chase, then the <strong>face-off</strong>: three special zombies &mdash; one with a <strong>fire sword</strong>, one throwing <strong>ninja stars</strong>, one fighting <strong>karate</strong> &mdash; and they attack <strong>together, in waves</strong>: dodge one while you block another's stars. <strong>Strike</strong> each in its recovery &mdash; 3 strikes drops each one. The fight runs in <strong>40-second rounds</strong> that chain one into the next, strikes and hits carried over, until all three are down. Lose the fight and it's <strong>back to the beginning of the demo</strong>. The run is endless and random every loop &middot; 3 grabs in the chase or 3 hits in the face-off and it eats you.</p>
       </div>
 
       <div class="overlay hidden" id="end-ui">
@@ -651,6 +651,18 @@
         </div>
       </div>
     </div>
+
+    <!-- RUNNING SOUND (2026-12-28): plain <audio> elements, the proven path.
+         chase-track = the fast-paced taiko soundtrack loop under the chase
+         and the trap room; run-steps = the footfall/cloth loop under the
+         run; the three one-shots are event-driven (star whoosh, block
+         spark-clang, tentacle grab sting). Sources/credits/levels:
+         ~/workspace/dungeon-7-audio/README.md and DESIGN.md item 27. -->
+    <audio id="mus-track" src="assets/chase-track.mp3" loop preload="auto"></audio>
+    <audio id="sfx-steps" src="assets/run-steps.mp3" loop preload="auto"></audio>
+    <audio id="sfx-whoosh-el" src="assets/sfx-star-whoosh.mp3" preload="auto"></audio>
+    <audio id="sfx-clang-el" src="assets/sfx-clang.mp3" preload="auto"></audio>
+    <audio id="sfx-grab-el" src="assets/sfx-grab.mp3" preload="auto"></audio>
 
     <script>
     (function () {
@@ -722,6 +734,18 @@
       var foRoundChip = document.getElementById("fo-round");
       vidChase.volume = 0.35;
       vidChomp.volume = 0.55;
+      /* running sound elements (2026-12-28): soundtrack + footfall loops and
+         the event one-shots; levels documented in DESIGN.md item 27 */
+      var musTrack = document.getElementById("mus-track");
+      var stepsEl = document.getElementById("sfx-steps");
+      var whooshEl = document.getElementById("sfx-whoosh-el");
+      var clangEl = document.getElementById("sfx-clang-el");
+      var grabEl = document.getElementById("sfx-grab-el");
+      musTrack.volume = 0.5;
+      stepsEl.volume = 0.32;
+      whooshEl.volume = 0.42;
+      clangEl.volume = 0.5;
+      grabEl.volume = 0.55;
       for (var tvi = 0; tvi < trapVids.length; tvi++) trapVids[tvi].volume = 0.4;
       for (var dvi = 0; dvi < dodgeVids.length; dvi++) dodgeVids[dvi].volume = 0.5;
       for (var fvi = 0; fvi < foBattle.length; fvi++) foBattle[fvi].volume = 0.4;
@@ -788,6 +812,37 @@
           setTimeout(function () { try { hn.o.stop(); hn.lfo.stop(); } catch (e) {} }, 260);
         } catch (e) {}
       }
+      /* ================= running sound: plain <audio> (2026-12-28) =================
+         The soundtrack loop and the footfall loop share one lifecycle: they
+         start with the chase, run through the chase AND the trap room
+         (startRunSound only plays if paused, so the teleport cuts never
+         restart the track), and stop + rewind at the face-off, the eaten
+         film, the end cards and the title — the same handling the films
+         get. The face-off keeps its own film audio; no loop runs there.
+         One-shots are event-driven. A rejected play() is always swallowed:
+         a missing file never breaks the run. */
+      function playLoopEl(el) {
+        if (!el.paused) return;
+        var p = el.play(); if (p && p.catch) p.catch(function () {});
+      }
+      function startRunSound() { playLoopEl(musTrack); playLoopEl(stepsEl); }
+      function stopRunSound() {
+        try { musTrack.pause(); musTrack.currentTime = 0; } catch (e) {}
+        try { stepsEl.pause(); stepsEl.currentTime = 0; } catch (e) {}
+      }
+      function fireSfx(el) {
+        try { el.currentTime = 0; } catch (e) {}
+        var p = el.play(); if (p && p.catch) p.catch(function () {});
+      }
+      function primeAudioEl(el) {
+        try {
+          var p = el.play();
+          if (p && p.then) {
+            p.then(function () { try { el.pause(); el.currentTime = 0; } catch (e) {} })
+             .catch(function () {});
+          }
+        } catch (e) {}
+      }
       function sfxWhoosh() { noiseBurst(0.28, 0.16, 900); blip(300, 0.24, "sawtooth", 0.05, -210); }
       function sfxSlash() { noiseBurst(0.1, 0.2, 2600); noiseBurst(0.22, 0.13, 1000); blip(680, 0.1, "square", 0.09, 260); }
       function sfxGrab() { blip(95, 0.32, "sawtooth", 0.22, -45); noiseBurst(0.22, 0.2, 420); }
@@ -849,6 +904,7 @@
 
       function segProgressText() {
         if (segment === "faceoff") return "FACE-OFF \u00B7 ROUND " + foRound + " \u00B7 DOWN " + zombiesDown + " / 3";
+        if (segment === "trap") return "TRAP ROOM"; // run-through: no dodge counter
         return SEG_NAMES[segment] + " \u00B7 " + segDodges + " / " + segNeed;
       }
       function updateHud() {
@@ -858,6 +914,7 @@
         grabsNum.textContent = hits + " / " + segLimit();
         grabsChip.className = "hud-chip" + (hits >= segLimit() ? " doom" : (hits > 0 ? " hurt" : ""));
         grabsChip.id = "grabs-chip";
+        grabsChip.style.display = segment === "trap" ? "none" : ""; // no grabs/hits in the trap run-through
         var vbase = hits >= 2 ? "g2" : (hits === 1 ? "g1" : "");
         if (vignette.classList.contains("pulse")) vbase += " pulse";
         vignette.className = vbase;
@@ -1131,7 +1188,7 @@
           sparkEl.style.left = bx + "px";
           sparkEl.style.top = by + "px";
           sparkEl.classList.remove("pop"); void sparkEl.offsetWidth; sparkEl.classList.add("pop");
-          sfxClang();
+          fireSfx(clangEl);
           flingShield(bx, by);
           updateHud();
           if (segDodges >= segNeed) { later(advanceSegment, 350); return; }
@@ -1181,6 +1238,7 @@
         audio();
         clearTimers();
         stopHum();
+        stopRunSound();
         if (!preserveRun) resetRunTotals();
         else { stopQte(); clearSegmentFx(); }
         primeVideo(vidChase);
@@ -1192,6 +1250,7 @@
         for (var tpi = 0; tpi < trapVids.length; tpi++) primeVideo(trapVids[tpi]);
         for (var pi = 0; pi < dodgeVids.length; pi++) primeVideo(dodgeVids[pi]);
         for (var fi = 0; fi < foBattle.length; fi++) primeVideo(foBattle[fi]);
+        primeAudioEl(musTrack); primeAudioEl(stepsEl); primeAudioEl(whooshEl); primeAudioEl(clangEl); primeAudioEl(grabEl);
         titleUi.classList.add("hidden");
         endUi.classList.add("hidden");
         layerTrap.classList.remove("on");
@@ -1266,6 +1325,7 @@
         layerChase.classList.add("on");
         try { vidChase.currentTime = 0; } catch (e) {}
         var p = vidChase.play(); if (p && p.catch) p.catch(function () {});
+        startRunSound();
         segNeed = rollSegNeed("chase");
         beginSegment("chase");
         if (withLabel) flashSegLabel("THE CHASE");
@@ -1283,10 +1343,25 @@
         layerFaceoff.classList.remove("on");
         layerTrap.classList.add("on");
         playTrapEntry();
+        startRunSound();
         flashSegLabel("TRAP ROOM");
         segNeed = rollSegNeed("trap");
         beginSegment("trap");
-        later(startQte, 1200);
+        later(beginTrapRunThrough, 1200);
+      }
+
+      /* The trap room is a straight run-through (2026-12-28): no stars, no
+         prompts, nothing to tap and nothing to fail. At the beat where the
+         first prompt used to start, the four running segments fade in over
+         the entry film and chain in their random order; after roughly 30
+         seconds of running the room hands off to the chase exactly like a
+         cleared room did. */
+      function beginTrapRunThrough() {
+        if (state !== "trap") return;
+        startTrapFilm();
+        later(function () {
+          if (state === "trap") advanceSegment();
+        }, 30000);
       }
 
       function enterFaceoff() {
@@ -1300,6 +1375,7 @@
         layerChase.classList.remove("on");
         layerTrap.classList.remove("on");
         layerFaceoff.classList.add("on");
+        stopRunSound();
         flashSegLabel("FACE-OFF");
         zombies = [3, 3, 3];
         zombiesDown = 0;
@@ -1349,6 +1425,7 @@
           '<circle cx="50" cy="50" r="4" fill="#454e58"/></svg>';
       }
       function spawnStars(tx, ty) {
+        if (segment === "trap") return; // the trap room has no gameplay stars (2026-12-28)
         // a wave of stars from random walls, flying across in time with the prompt
         var W = window.innerWidth, H = window.innerHeight;
         var count = 2 + Math.floor(Math.random() * 3); // 2-4 per wave
@@ -1382,7 +1459,8 @@
             else later(function () { d.remove(); }, dur + 600);
           })(i);
         }
-        sfxStarFly();
+        // trap room: the real star-streak whoosh; the face-off keeps its synth cue
+        if (segment === "trap") fireSfx(whooshEl); else sfxStarFly();
       }
 
       /* ================= face-off zombie fx ================= */
@@ -1761,9 +1839,10 @@
       function startQte() {
         if (!isActive()) return;
         if (segment === "trap") {
-          startTrapFilm(); // the barrage begins: the running film fades in over the entry film
-          // every trap prompt rolls its kind fresh: ~60% DODGE / ~40% BLOCK, no pattern
-          if (Math.random() < 0.4) { startBlockCue(); return; }
+          // the trap room is a run-through: no prompts of any kind ever
+          // appear there — the running film chain is all that plays
+          startTrapFilm();
+          return;
         }
         var pool = QTYPES.filter(function (t) { return t.id !== lastQteId; });
         var type = pool[Math.floor(Math.random() * pool.length)];
@@ -1820,7 +1899,7 @@
           stage.classList.remove("shaking"); void stage.offsetWidth; stage.classList.add("shaking");
           vignette.classList.add("pulse");
           later(function () { vignette.classList.remove("pulse"); }, 190);
-          if (segment === "trap") sfxStarHit(); else sfxGrab();
+          if (segment === "trap") sfxStarHit(); else fireSfx(grabEl);
         }
         updateHud();
         if (hits >= segLimit()) {
@@ -1962,6 +2041,7 @@
         // chase grabs only: cut to the door-mouth film, played once
         state = "eaten";
         stopQte();
+        stopRunSound();
         runSecs = Math.round((performance.now() - runStart) / 1000);
         hud.classList.remove("on");
         clearSegmentFx();
@@ -1997,6 +2077,7 @@
         // all three zombies down: the living vista film returns behind the success card
         state = "escape";
         stopQte();
+        stopRunSound();
         haltFaceoff();
         runSecs = Math.round((performance.now() - runStart) / 1000);
         layerVista.classList.add("on");
@@ -2013,6 +2094,7 @@
       function endGame(won) {
         state = "end";
         hud.classList.remove("on");
+        stopRunSound();
         stopTrapFilm();
         clearSegmentFx();
         vignette.className = "";
@@ -2026,7 +2108,7 @@
           title.className = "game-title";
           title.id = "end-title";
           sub.innerHTML = "&mdash; FACE-OFF CLEARED &mdash;";
-          body.textContent = "All three special zombies are down — fire sword, ninja stars and karate beaten in their own styles. You cut through the chase, the trap room's star barrage, and the face-off, and the dimension is still standing open ahead of you. Finish here, or keep running the loop: it never deals the same run twice.";
+          body.textContent = "All three special zombies are down — fire sword, ninja stars and karate beaten in their own styles. You cut through the chase, ran the trap room end to end, and beat the face-off, and the dimension is still standing open ahead of you. Finish here, or keep running the loop: it never deals the same run twice.";
           retryBtn.style.display = "none";
           successBtns.classList.remove("hidden");
           faceoffFail = false;
@@ -2080,6 +2162,7 @@
       function showTitle() {
         clearTimers();
         stopHum();
+        stopRunSound();
         resetRunTotals();
         try { vidChase.pause(); } catch (e) {}
         try { vidChomp.pause(); } catch (e) {}
