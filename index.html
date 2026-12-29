@@ -61,6 +61,55 @@
         object-fit: cover; object-position: center;
         display: block;
       }
+      /* doorway films: stacked, crossfaded, inside one cinematic frame */
+      #door-zoom { position: absolute; inset: 0; will-change: transform; }
+      #door-zoom video { transition: opacity .5s ease; }
+      #vid-glow, #vid-burst { opacity: 0; }
+      #door-zoom.glow-on #vid-glow { opacity: 1; }
+      #door-zoom.burst-on #vid-burst { opacity: 1; }
+      /* breathing green light over the glow film */
+      #glow-pulse {
+        position: absolute; inset: 0; opacity: 0; pointer-events: none;
+        background: radial-gradient(ellipse 62% 46% at 50% 42%, rgba(61,255,122,.34), rgba(61,255,122,.10) 55%, rgba(61,255,122,0) 78%);
+        mix-blend-mode: screen;
+      }
+      #door-zoom.glow-on #glow-pulse { animation: breathe 1.15s ease-in-out infinite alternate; }
+      @keyframes breathe { from { opacity: .35; } to { opacity: 1; } }
+      /* green flash on the burst */
+      #burst-flash {
+        position: absolute; inset: 0; opacity: 0; pointer-events: none;
+        background: radial-gradient(ellipse 80% 60% at 50% 45%, rgba(140,255,180,.85), rgba(61,255,122,.25) 60%, rgba(61,255,122,0) 85%);
+      }
+      #burst-flash.pop { animation: burstpop .55s ease-out; }
+      @keyframes burstpop { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+
+      /* ---------- black card ---------- */
+      #black {
+        position: absolute; inset: 0; background: #000;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s;
+        padding: 24px; text-align: center;
+      }
+      #black.on { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+      #black p {
+        font-family: "Cinzel", serif; font-weight: 700;
+        font-size: clamp(30px, 8.5vw, 46px); letter-spacing: .04em;
+        color: var(--paper); margin: 0;
+        text-shadow: 0 0 26px rgba(139,61,255,.75);
+      }
+      #black.on p { animation: vanishfade 1.5s ease-in-out both; }
+      @keyframes vanishfade { 0% { opacity: 0; } 25% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+      /* realm title card (2026-12-28): hidden until the vanish line finishes,
+         then shown on the same black via .title-on for a ~2s title animation */
+      #black .realm-title { display: none; margin: 0; }
+      #black.title-on p { display: none; }
+      #black.title-on .realm-title { display: block; animation: titlecard 2s ease-in-out both; }
+      @keyframes titlecard {
+        0% { opacity: 0; transform: scale(.92); }
+        18% { opacity: 1; transform: scale(1); }
+        78% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.03); }
+      }
 
       /* ---------- grab vignette + slash flash ---------- */
       #vignette {
@@ -228,7 +277,18 @@
     <div id="stage">
       <!-- TITLE / SUCCESS backdrop: the living vista film -->
       <div class="layer on" id="layer-vista">
-        <video id="vista-vid" src="assets/title-vista.mp4" poster="assets/title-vista.webp" autoplay muted loop playsinline preload="auto" aria-label="Painted anime vista of the cel dimension in motion: a violet rift with the Mystic Shadow's huge glowing eyes in the sky, a torii gate and jungle ruins"></video>
+        <video id="vista-vid" src="assets/title-vista.mp4" poster="assets/title-vista.webp" autoplay muted loop playsinline preload="auto" aria-label="Painted anime vista of the cel dimension in motion: a violet rift with the Mystic Shadow's huge glowing eyes in the sky, a torii gate, jungle ruins, and a lone ornate doorway"></video>
+      </div>
+
+      <!-- DOORWAY films: closed / glow / burst -->
+      <div class="layer" id="layer-door">
+        <div id="door-zoom">
+          <video id="vid-closed" src="assets/door-closed.mp4" poster="assets/door-closed.webp" muted playsinline preload="auto" aria-label="The samurai in a black tattered cloak standing before a towering closed carved door, the camera pushing in"></video>
+          <video id="vid-glow" src="assets/door-glow.mp4" poster="assets/door-glow.webp" muted loop playsinline preload="auto" aria-label="The same doorway blazing green from its seams and medallion, the glow pulsing as the samurai shields his eyes"></video>
+          <video id="vid-burst" src="assets/door-burst.mp4" poster="assets/door-burst.webp" muted playsinline preload="auto" aria-label="The door blasted open, giant tentacles exploding out as the samurai turns to run"></video>
+          <div id="glow-pulse"></div>
+          <div id="burst-flash"></div>
+        </div>
       </div>
 
       <!-- THE CHASE film -->
@@ -236,19 +296,20 @@
         <video id="vid-chase" src="assets/chase.mp4" poster="assets/chase.webp" loop playsinline preload="auto"></video>
       </div>
 
-      <!-- THE EATEN film (the chase's fail scene: 3 grabs and it ends here) -->
-      <div class="layer" id="layer-eaten">
-        <video id="vid-eaten" src="assets/eaten.mp4" poster="assets/eaten-teeth.webp" playsinline preload="auto"></video>
+      <!-- THE EATEN film -->
+      <div class="layer" id="layer-chomp">
+        <video id="vid-chomp" src="assets/door-chomp.mp4" poster="assets/door-teeth.webp" playsinline preload="auto"></video>
       </div>
 
       <div id="vignette"></div>
       <div id="hurt"></div>
       <div id="flash"></div>
+      <div id="black"><p>She vanished&hellip;</p><h1 class="game-title realm-title" id="realm-title">PARALLAX <span class="gold">RELM</span></h1></div>
 
       <div id="hud">
         <div class="hud-row">
           <div class="hud-chip">SAMURAI <span class="star">*</span> &middot; DODGED TOTAL<br /><b id="dodges-num">0</b><span class="seg-line" id="seg-progress">THE CHASE &middot; 0 / 10</span></div>
-          <div class="hud-chip" id="grabs-chip">GRABBED<br /><b id="grabs-num">0 / 3</b></div>
+          <div class="hud-chip" id="grabs-chip"><span id="hits-label">GRABBED</span><br /><b id="grabs-num">0 / 3</b></div>
         </div>
       </div>
 
@@ -264,22 +325,23 @@
         </div>
       </div>
 
+
       <div class="overlay" id="title-ui">
         <div class="scrim"></div>
         <h1 class="game-title">DUNGEON <span class="gold">7</span></h1>
-        <p class="game-sub">&mdash; THE CHASE &mdash;</p>
-        <p class="premise">One run. Nothing else. The tentacles are coming down the tunnel behind you, and the only way out is through the prompts: each one flashes at a <strong>fresh random spot</strong>, its ring burning down in <strong>seven-tenths of a second</strong>. Dodge <strong>10</strong> and you break clear. Get grabbed <strong>3 times</strong> and you're <strong>eaten</strong>.</p>
-        <button class="btn" id="start-btn" type="button">START RUN</button>
-        <p class="howto">Tap the prompt, swipe its way, or hit the matching arrow key &mdash; Space answers a TAP! Every spot and every gap is rolled fresh, so the run never deals the same chase twice.</p>
+        <p class="game-sub">&mdash; THE DOOR &mdash;</p>
+        <p class="premise">The Mystic Shadow's HP hit zero &mdash; and she <strong>vanished</strong>. Not dead. She teleported&hellip; and past Dungeon 6, a door is standing where no door should be. Doors in her world are <strong>hungry</strong>.</p>
+        <button class="btn" id="start-btn" type="button">PLAY PREVIEW</button>
+        <p class="howto">When a prompt flashes, hit it before its ring runs out &mdash; tap it, swipe its way, or use the arrow keys.<br />The tentacle chase is the whole run: dodge <strong>10 catches</strong> and you break free of the door &mdash; but <strong>3 grabs</strong> and it hauls you in and eats you. Get eaten and <strong>RUN AGAIN</strong> drops you straight back into the chase. Break free and you can <strong>FINISH</strong>, or <strong>KEEP RUNNING</strong> the loop with your dodged total carried over. The run is endless and random every loop.</p>
       </div>
 
       <div class="overlay hidden" id="end-ui">
         <div class="scrim"></div>
-        <h1 class="game-title" id="end-title">YOU ESCAPED</h1>
+        <h1 class="game-title" id="end-title">YOU OUTRAN HER DOOR</h1>
         <p class="game-sub" id="end-sub">&mdash; DUNGEON 7 AWAITS &mdash;</p>
         <p class="premise" id="end-body"></p>
         <p id="end-stats"></p>
-        <button class="btn" id="retry-btn" type="button">RUN AGAIN</button>
+        <button class="btn" id="retry-btn" type="button">PLAY AGAIN</button>
         <div class="btn-row hidden" id="success-btns">
           <button class="btn secondary" id="finish-btn" type="button">FINISH</button>
           <button class="btn" id="keep-btn" type="button">KEEP RUNNING</button>
@@ -291,8 +353,8 @@
          mus-track = "SCP-x4x" by Kevin MacLeod (incompetech.com), licensed
          CC BY 4.0, streamed from incompetech.com and looped under the chase
          at the 0.48 fight-mix level; run-steps = the footfall/cloth loop
-         under the run; the one-shots are event-driven (whoosh, block
-         spark-clang, tentacle grab sting). -->
+         under the run; the one-shots are the chase's event sounds, the
+         grab sting fired on a grab. -->
     <audio id="mus-track" src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/SCP-x4x.mp3" loop preload="auto"></audio>
     <audio id="sfx-steps" src="assets/run-steps.mp3" loop preload="auto"></audio>
     <audio id="sfx-whoosh-el" src="assets/sfx-star-whoosh.mp3" preload="auto"></audio>
@@ -305,8 +367,12 @@
 
       var stage = document.getElementById("stage");
       var layerVista = document.getElementById("layer-vista");
+      var layerDoor = document.getElementById("layer-door");
       var layerChase = document.getElementById("layer-chase");
-      var layerEaten = document.getElementById("layer-eaten");
+      var layerChomp = document.getElementById("layer-chomp");
+      var doorZoom = document.getElementById("door-zoom");
+      var burstFlash = document.getElementById("burst-flash");
+      var black = document.getElementById("black");
       var vignette = document.getElementById("vignette");
       var hurt = document.getElementById("hurt");
       var flash = document.getElementById("flash");
@@ -318,16 +384,18 @@
       var qteEl = document.getElementById("qte");
       var qteGlyph = document.getElementById("qte-glyph");
       var qteRing = document.getElementById("qte-ring");
-      var qteLabel = document.getElementById("qte-label");
       var titleUi = document.getElementById("title-ui");
       var endUi = document.getElementById("end-ui");
       var retryBtn = document.getElementById("retry-btn");
       var successBtns = document.getElementById("success-btns");
       var vidChase = document.getElementById("vid-chase");
-      var vidEaten = document.getElementById("vid-eaten");
+      var vidChomp = document.getElementById("vid-chomp");
       var vistaVid = document.getElementById("vista-vid");
+      var vidClosed = document.getElementById("vid-closed");
+      var vidGlow = document.getElementById("vid-glow");
+      var vidBurst = document.getElementById("vid-burst");
       vidChase.volume = 0.35;
-      vidEaten.volume = 0.55;
+      vidChomp.volume = 0.55;
       /* running sound elements (2026-12-28): soundtrack + footfall loops and
          the event one-shots; levels documented in DESIGN.md item 27 */
       var musTrack = document.getElementById("mus-track");
@@ -376,13 +444,38 @@
         src.connect(f); f.connect(g); g.connect(ac.destination);
         src.start();
       }
+      var humNodes = null;
+      function startHum() {
+        var ac = audio(); if (!ac || humNodes) return;
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sawtooth"; o.frequency.value = 52;
+        g.gain.setValueAtTime(0.0001, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.055, ac.currentTime + 1.2);
+        var lfo = ac.createOscillator(), lg = ac.createGain();
+        lfo.type = "sine"; lfo.frequency.value = 4.6; lg.gain.value = 0.02;
+        lfo.connect(lg); lg.connect(g.gain);
+        o.connect(g); g.connect(ac.destination);
+        o.start(); lfo.start();
+        humNodes = { o: o, g: g, lfo: lfo };
+      }
+      function stopHum() {
+        if (!humNodes || !AC) { humNodes = null; return; }
+        var hn = humNodes; humNodes = null;
+        try {
+          hn.g.gain.cancelScheduledValues(AC.currentTime);
+          hn.g.gain.setValueAtTime(hn.g.gain.value, AC.currentTime);
+          hn.g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.18);
+          setTimeout(function () { try { hn.o.stop(); hn.lfo.stop(); } catch (e) {} }, 260);
+        } catch (e) {}
+      }
       /* ================= running sound: plain <audio> (2026-12-28) =================
          The soundtrack loop and the footfall loop share one lifecycle: they
          start with the chase (startRunSound only plays if paused, so
          cuts never restart the track) and stop + rewind at the eaten
          film, the end cards and the title — the same handling the films
-         get. One-shots are event-driven. A rejected play() is always
-         swallowed: a missing file never breaks the run. */
+         get.
+         One-shots are event-driven. A rejected play() is always swallowed:
+         a missing file never breaks the run. */
       function playLoopEl(el) {
         if (!el.paused) return;
         var p = el.play(); if (p && p.catch) p.catch(function () {});
@@ -408,30 +501,36 @@
       function sfxWhoosh() { noiseBurst(0.28, 0.16, 900); blip(300, 0.24, "sawtooth", 0.05, -210); }
       function sfxSlash() { noiseBurst(0.1, 0.2, 2600); noiseBurst(0.22, 0.13, 1000); blip(680, 0.1, "square", 0.09, 260); }
       function sfxChomp() { blip(150, 0.13, "square", 0.22, -95); noiseBurst(0.1, 0.24, 700); }
+      function sfxBurst() { noiseBurst(0.4, 0.22, 600); blip(70, 0.4, "sawtooth", 0.2, 130); }
       function sfxWin() { var n = [523, 659, 784, 1046]; for (var i = 0; i < n.length; i++) (function (f, t) { setTimeout(function () { blip(f, 0.22, "square", 0.11); }, t); })(n[i], i * 110); }
       function sfxLose() { var n = [392, 330, 262, 196]; for (var i = 0; i < n.length; i++) (function (f, t) { setTimeout(function () { blip(f, 0.26, "sawtooth", 0.11); }, t); })(n[i], i * 130); }
 
       /* ================= state machine =================
-         One segment only: THE CHASE. Dodge 10 prompts to escape; 3 grabs
-         and the eaten film plays. Every prompt position, type and gap is
-         rolled fresh from Math.random at run time. No seeds, no tables. */
-      var state = "title"; // title chase eaten escape end
+         The flow runs title -> vanish -> PARALLAX RELM -> door films ->
+         THE CHASE -> the chase's own end cards; the chase is the last
+         thing in the game. Every prompt position, gap and (on later
+         loops) chase length is rolled fresh from Math.random at run
+         time. No seeds, no tables. */
+      var state = "title"; // title black reveal glow burst chase eaten escape end
       var timers = [];
       function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
       function clearTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
 
-      var totalDodges = 0;      // running total across loops
-      var segDodges = 0;        // catches inside the current chase
-      var segNeed = 10;         // catches needed to escape
-      var hits = 0;             // grabs in the current chase
+      var totalDodges = 0;      // running total across ALL chases and loops
+      var segDodges = 0;        // catches dodged inside the current chase
+      var segNeed = 10;         // catches needed to escape the current chase
+      var hits = 0;             // grabs taken in the current chase, reset per chase
+      var segment = "chase";    // the chase is the only segment
       var chaseCount = 0;       // chases across loops (drives length variation)
       var runStart = 0, runSecs = 0;
-
       function isActive() { return state === "chase"; }
 
+      function segProgressText() {
+        return "THE CHASE \u00B7 " + segDodges + " / " + segNeed;
+      }
       function updateHud() {
         dodgesNum.textContent = String(totalDodges);
-        segProgress.textContent = "THE CHASE \u00B7 " + segDodges + " / " + segNeed;
+        segProgress.textContent = segProgressText();
         grabsNum.textContent = hits + " / " + CHASE_GRABS;
         grabsChip.className = "hud-chip" + (hits >= CHASE_GRABS ? " doom" : (hits > 0 ? " hurt" : ""));
         grabsChip.id = "grabs-chip";
@@ -441,7 +540,12 @@
         vignette.id = "vignette";
       }
 
-      /* Prime the films inside the START tap so their sound is unlocked on phones. */
+      function setZoom(transform, transition) {
+        doorZoom.style.transition = transition || "none";
+        doorZoom.style.transform = transform;
+      }
+
+      /* Prime the films inside the PLAY tap so their sound is unlocked on phones. */
       function primeVideo(v) {
         try {
           var p = v.play();
@@ -452,7 +556,7 @@
         } catch (e) {}
       }
 
-      /* Chase lengths: the first chase of a run is exactly 10; later chases
+      /* Segment lengths: the first chase is exactly 10; later chases
          roll a little around the base, fresh every time. */
       function rollSegNeed() {
         chaseCount++;
@@ -467,22 +571,76 @@
         return 120 + Math.random() * 280; // 0.12s - 0.4s, re-rolled every prompt
       }
 
-      function startRun(preserveRun) {
+      function startSequence(preserveRun) {
         audio();
         clearTimers();
+        stopHum();
         stopRunSound();
         if (!preserveRun) resetRunTotals();
-        else stopQte();
+        else { stopQte(); }
         primeVideo(vidChase);
-        primeVideo(vidEaten);
+        primeVideo(vidChomp);
+        primeVideo(vidClosed);
+        primeVideo(vidGlow);
+        primeVideo(vidBurst);
         primeAudioEl(musTrack); primeAudioEl(stepsEl); primeAudioEl(whooshEl); primeAudioEl(clangEl); primeAudioEl(grabEl);
         titleUi.classList.add("hidden");
         endUi.classList.add("hidden");
-        enterChase();
+        layerVista.classList.remove("on");
+        try { vistaVid.pause(); } catch (e) {}
+        // 1) black card: "She vanished…"
+        state = "black";
+        black.classList.remove("on");
+        black.classList.remove("title-on");
+        void black.offsetWidth; // restart the line's fade animation
+        black.classList.add("on");
+        later(function () {
+          // 1b) title card on the same black: hide the vanish line, fade the
+          // realm title in for ~2s (fade/scale in, hold, fade out)
+          black.classList.add("title-on");
+          later(function () {
+            black.classList.remove("on");
+            black.classList.remove("title-on");
+            // 2) fade into the doorway film: the closed door, pushing in, alive
+            state = "reveal";
+            doorZoom.className = "";
+            doorZoom.id = "door-zoom";
+            setZoom("scale(1)", "none");
+            layerDoor.classList.add("on");
+            try { vidClosed.currentTime = 0; } catch (e) {}
+            var p = vidClosed.play(); if (p && p.catch) p.catch(function () {});
+            later(sceneGlow, 2300);
+          }, 2000);
+        }, 1500);
       }
 
-      /* ================= THE CHASE ================= */
-      function beginChase() {
+      function sceneGlow() {
+        // 3) the door blazes green: the glow film pulses with energy, low dread hum
+        state = "glow";
+        doorZoom.classList.add("glow-on");
+        try { vidGlow.currentTime = 0; } catch (e) {}
+        var p = vidGlow.play(); if (p && p.catch) p.catch(function () {});
+        startHum();
+        later(sceneBurst, 2300);
+      }
+
+      function sceneBurst() {
+        // 4) the door bursts open: the burst film erupts + shake + whoosh
+        state = "burst";
+        stopHum();
+        doorZoom.classList.add("burst-on");
+        try { vidGlow.pause(); } catch (e) {}
+        try { vidBurst.currentTime = 0; } catch (e) {}
+        var p = vidBurst.play(); if (p && p.catch) p.catch(function () {});
+        burstFlash.classList.remove("pop"); void burstFlash.offsetWidth; burstFlash.classList.add("pop");
+        stage.classList.remove("shaking"); void stage.offsetWidth; stage.classList.add("shaking");
+        sfxBurst();
+        later(function () { enterChase(); }, 1200);
+      }
+
+      /* ================= segments ================= */
+      function beginSegment(type) {
+        segment = type;
         segDodges = 0;
         hits = 0;
         lastQteId = "";
@@ -494,15 +652,14 @@
       function enterChase() {
         // cut to the chase film, looping, QTEs over it
         state = "chase";
+        layerDoor.classList.remove("on");
         layerVista.classList.remove("on");
-        try { vistaVid.pause(); } catch (e) {}
-        layerEaten.classList.remove("on");
         layerChase.classList.add("on");
         try { vidChase.currentTime = 0; } catch (e) {}
         var p = vidChase.play(); if (p && p.catch) p.catch(function () {});
         startRunSound();
         segNeed = rollSegNeed();
-        beginChase();
+        beginSegment("chase");
         later(startQte, 1000);
       }
 
@@ -537,7 +694,6 @@
         qteEl.style.top = y + "px";
         return lastQtePos;
       }
-
       function startQte() {
         if (!isActive()) return;
         var pool = QTYPES.filter(function (t) { return t.id !== lastQteId; });
@@ -547,10 +703,10 @@
         qteGlyph.textContent = type.glyph;
         qteGlyph.className = type.id === "tap" ? "" : "arrow";
         qteGlyph.id = "qte-glyph";
-        qteLabel.textContent = "DODGE!";
+        document.getElementById("qte-label").textContent = "DODGE!";
         qteEl.classList.remove("danger");
         qteEl.classList.add("on");
-        placeQteRandom(); // fully random spot, re-rolled every prompt
+        var pos = placeQteRandom(); // fully random spot, re-rolled every prompt
         qteRing.style.stroke = "#3dff7a";
         qteRing.style.strokeDashoffset = "0";
         sfxWhoosh();
@@ -597,10 +753,14 @@
           return;
         }
         if (segDodges >= segNeed) {
-          later(escapeScene, 350);
+          later(advanceSegment, 350);
           return;
         }
         later(startQte, nextGap());
+      }
+      function advanceSegment() {
+        // the chase is the last segment: beating it is the escape
+        if (segment === "chase") escapeScene();
       }
 
       /* ---- QTE input: tap the prompt, swipe its way, or arrow keys ---- */
@@ -621,15 +781,17 @@
         if (!touchStart) return;
         var dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
         touchStart = null;
-        if (!isActive() || !qte) return;
+        if (!isActive()) return;
         if (Math.sqrt(dx * dx + dy * dy) < 42) return;
         var dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+        if (!qte) return;
         if (qte.type.id !== "tap" && dir === qte.type.id) pressCue();
       });
       stage.addEventListener("pointercancel", function () { touchStart = null; });
       window.addEventListener("keydown", function (e) {
-        if (!isActive() || !qte) return;
+        if (!isActive()) return;
         var k = e.key;
+        if (!qte) return;
         if (k === " " || k === "Enter") { pressCue(); e.preventDefault(); return; }
         var dir = null;
         if (k === "ArrowRight") dir = "right";
@@ -641,7 +803,7 @@
 
       /* ================= endings ================= */
       function eatenScene() {
-        // 3 grabs: cut to the eaten film, played once
+        // chase grabs only: cut to the door-mouth film, played once
         state = "eaten";
         stopQte();
         stopRunSound();
@@ -649,9 +811,9 @@
         hud.classList.remove("on");
         layerChase.classList.remove("on");
         try { vidChase.pause(); } catch (e) {}
-        layerEaten.classList.add("on");
-        try { vidEaten.currentTime = 0; } catch (e) {}
-        var p = vidEaten.play(); if (p && p.catch) p.catch(function () {});
+        layerChomp.classList.add("on");
+        try { vidChomp.currentTime = 0; } catch (e) {}
+        var p = vidChomp.play(); if (p && p.catch) p.catch(function () {});
         sfxChomp();
         later(sfxChomp, 2600);
         later(sfxChomp, 5000);
@@ -661,16 +823,17 @@
           done = true;
           endGame(false);
         }
-        vidEaten.addEventListener("ended", finish);
+        vidChomp.addEventListener("ended", finish);
         later(finish, 8600);
       }
 
       function escapeScene() {
-        // 10 catches: the living vista film returns behind the escape card
+        // the chase is beaten: the living vista film returns behind the success card
         state = "escape";
         stopQte();
         stopRunSound();
         runSecs = Math.round((performance.now() - runStart) / 1000);
+        try { vidChase.pause(); } catch (e) {}
         layerVista.classList.add("on");
         var vp = vistaVid.play(); if (vp && vp.catch) vp.catch(function () {});
         layerChase.classList.add("slowfade");
@@ -692,11 +855,11 @@
         var body = document.getElementById("end-body");
         var stats = document.getElementById("end-stats");
         if (won) {
-          title.textContent = "YOU ESCAPED";
+          title.textContent = "YOU OUTRAN HER DOOR";
           title.className = "game-title";
           title.id = "end-title";
           sub.innerHTML = "&mdash; DUNGEON 7 AWAITS &mdash;";
-          body.textContent = "Ten clean dodges \u2014 you outran the tentacles and broke clear into the open dark. The run is endless and never deals the same chase twice: finish here, or keep running the loop.";
+          body.textContent = "Every catch dodged — you broke the tentacle chase and left the door snapping at empty air. The dimension is still standing open ahead of you. Finish here, or keep running the loop: it never deals the same run twice.";
           retryBtn.style.display = "none";
           successBtns.classList.remove("hidden");
           sfxWin();
@@ -704,8 +867,8 @@
           title.textContent = "EATEN";
           title.className = "game-title eaten";
           title.id = "end-title";
-          sub.innerHTML = "&mdash; THREE GRABS &mdash;";
-          body.textContent = "Three grabs, and the tentacles hauled you down into the dark. That's the whole run \u2014 and it's waiting to deal you a fresh one.";
+          sub.innerHTML = "&mdash; SENT BACK TO FIGHT HER AGAIN &mdash;";
+          body.textContent = "Three grabs, and the tentacles hauled you home — the door grew teeth and finished the job. Fail the loop and it's back to Dungeon 1: the whole run starts over.";
           retryBtn.textContent = "RUN AGAIN";
           retryBtn.style.display = "";
           successBtns.classList.add("hidden");
@@ -717,6 +880,7 @@
 
       function resetRunTotals() {
         totalDodges = 0; segDodges = 0; hits = 0; runSecs = 0;
+        segment = "chase";
         chaseCount = 0;
         runStart = performance.now();
         stopQte();
@@ -728,13 +892,21 @@
 
       function showTitle() {
         clearTimers();
+        stopHum();
         stopRunSound();
         resetRunTotals();
         try { vidChase.pause(); } catch (e) {}
-        try { vidEaten.pause(); } catch (e) {}
+        try { vidChomp.pause(); } catch (e) {}
+        try { vidClosed.pause(); vidGlow.pause(); vidBurst.pause(); } catch (e) {}
         var vp = vistaVid.play(); if (vp && vp.catch) vp.catch(function () {});
+        layerDoor.classList.remove("on");
         layerChase.classList.remove("on");
-        layerEaten.classList.remove("on");
+        layerChomp.classList.remove("on");
+        black.classList.remove("on");
+        black.classList.remove("title-on");
+        doorZoom.className = "";
+        doorZoom.id = "door-zoom";
+        setZoom("scale(1)", "none");
         layerVista.classList.add("on");
         endUi.classList.add("hidden");
         titleUi.classList.remove("hidden");
@@ -744,24 +916,32 @@
       /* Rig/debug hook (used by the CDP probes; harmless in play). */
       window.__D7DBG = {
         state: function () { return state; },
+        segment: function () { return segment; },
         mus: function () {
           return { src: musTrack.getAttribute("src"), paused: musTrack.paused, volume: musTrack.volume, loop: musTrack.loop };
         },
-        stats: function () {
-          return { totalDodges: totalDodges, segDodges: segDodges, segNeed: segNeed, hits: hits, qte: qte ? qte.type.id : null };
-        },
-        answer: function (ok) { if (state === "chase" && qte) resolveQte(!!ok); },
-        chaseClear: function () { if (state === "chase") { stopQte(); escapeScene(); } }
+        chaseClear: function () { if (state === "chase") { stopQte(); advanceSegment(); } }
       };
 
-      document.getElementById("start-btn").addEventListener("click", function () { startRun(false); });
-      document.getElementById("retry-btn").addEventListener("click", function () { startRun(false); });
+      document.getElementById("start-btn").addEventListener("click", function () { startSequence(false); });
+      document.getElementById("retry-btn").addEventListener("click", function () {
+        // the EATEN card's RUN AGAIN drops straight back into the chase,
+        // fresh totals — the chase is the last thing in the game
+        clearTimers();
+        stopQte();
+        stopRunSound();
+        try { vidChomp.pause(); } catch (e) {}
+        layerChomp.classList.remove("on");
+        endUi.classList.add("hidden");
+        resetRunTotals();
+        enterChase();
+      });
       document.getElementById("finish-btn").addEventListener("click", showTitle);
       document.getElementById("keep-btn").addEventListener("click", function () {
-        // loop the chase again — with the running DODGED total (and the
-        // chase counter) carried over untouched
+        // loop the whole sequence again — vanish, door, chase —
+        // with the running DODGED total carried over untouched
         endUi.classList.add("hidden");
-        startRun(true);
+        startSequence(true);
       });
     })();
     </script>
