@@ -61,26 +61,6 @@
         object-fit: cover; object-position: center;
         display: block;
       }
-      /* trap room action films: four running segments chained back-to-back;
-         hidden until the barrage starts, then the current segment fades in over the entry film */
-      #layer-trap .trap-vid {
-        position: absolute; inset: 0;
-        width: 100%; height: 100%;
-        object-fit: cover; object-position: center;
-        display: block; pointer-events: none;
-        opacity: 0; transition: opacity .45s ease;
-      }
-      #layer-trap .trap-vid.on { opacity: 1; }
-      /* trap room PARALLAX (2026-12-28): the room is a live canvas now —
-         painted layers at different depths, a sprite-frame samurai, drawn
-         live stars. It fades in over the entry film like the chain did. */
-      #trap-canvas {
-        position: absolute; inset: 0;
-        width: 100%; height: 100%;
-        display: block; pointer-events: none;
-        opacity: 0; transition: opacity .45s ease;
-      }
-      #trap-canvas.on { opacity: 1; }
       /* doorway films: stacked, crossfaded, inside one cinematic frame */
       #door-zoom { position: absolute; inset: 0; will-change: transform; }
       #door-zoom video { transition: opacity .5s ease; }
@@ -187,7 +167,7 @@
          Waves run several prompt objects at once — one per attacking zombie,
          each its own element, ring and 1.5s window. Dodge/strike prompts are
          tap targets read by the stage hit-test; block shields are tapped
-         directly, like the trap room's shield. */
+         directly. */
       #fo-prompts { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
       .fo-prompt {
         position: absolute; transform: translate(-50%, -50%);
@@ -253,7 +233,7 @@
         display: block;
       }
 
-      /* ---------- flying shuriken (trap room effects) ---------- */
+      /* ---------- flying shuriken (face-off star throws) ---------- */
       #stars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
       .star {
         position: absolute; left: 0; top: 0;
@@ -406,49 +386,7 @@
       }
       #qte-glyph.arrow { font-size: 64px; color: var(--toxic); }
 
-      /* ---------- dodge cutaway films (trap room) ---------- */
-      #dodge-films { position: absolute; inset: 0; pointer-events: none; }
-      #dodge-films video {
-        position: absolute; inset: 0;
-        width: 100%; height: 100%;
-        object-fit: cover; object-position: center;
-        display: block;
-        opacity: 0; transition: opacity .3s ease;
-      }
-      #dodge-films video.on { opacity: 1; }
-
-      /* ---------- block shield cue (trap room) ---------- */
-      #block-shield {
-        position: absolute; left: 50%; top: 39%;
-        transform: translate(-50%, -50%);
-        display: none; text-align: center;
-        z-index: 5; cursor: pointer;
-        filter: drop-shadow(0 0 22px rgba(242,193,78,.55));
-      }
-      #block-shield.on { display: block; }
-      #block-shield.danger { filter: drop-shadow(0 0 26px rgba(255,64,64,.75)); }
-      #block-label {
-        font-weight: 900; letter-spacing: .3em; text-indent: .3em; font-size: 15px;
-        color: var(--gold);
-        text-shadow: 0 0 12px rgba(242,193,78,.85), 0 2px 10px rgba(0,0,0,.9);
-        margin-bottom: 8px;
-      }
-      #block-ring-wrap {
-        position: relative;
-        width: min(184px, 52vw); height: min(184px, 52vw);
-        margin: 0 auto;
-        animation: qtepulse .5s ease-in-out infinite alternate;
-      }
-      #block-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-      #block-img {
-        position: absolute; left: 50%; top: 50%;
-        width: 87%; height: 87%;
-        transform: translate(-50%, -50%);
-        border-radius: 50%; object-fit: cover;
-        border: 3px solid rgba(255,233,168,.9);
-        box-shadow: 0 4px 18px rgba(0,0,0,.65);
-        display: block;
-      }
+      /* ---------- block spark flash (face-off block catches) ---------- */
       #block-spark {
         position: absolute; left: 50%; top: 50%;
         width: 280px; height: 280px;
@@ -532,7 +470,6 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #qte-ring-wrap { animation: none; }
-        #block-ring-wrap { animation: none; }
         .fo-prompt-ring { animation: none; }
         .fo-block-ring { animation: none; }
       }
@@ -561,16 +498,6 @@
         <video id="vid-chase" src="assets/chase.mp4" poster="assets/chase.webp" loop playsinline preload="auto"></video>
       </div>
 
-      <!-- TRAP ROOM entry film + running films (the chain fades in over the entry film when the barrage begins) -->
-      <div class="layer" id="layer-trap">
-        <video id="trap-entry-vid" src="assets/trap-entry.mp4" poster="assets/trap-room.webp" muted loop playsinline preload="auto" aria-label="An ancient stone trap chamber in motion: the samurai from behind settling into a ready stance, its walls pierced with star-shaped holes"></video>
-        <video id="trap-vid-0" class="trap-vid" src="assets/trap-run-1.mp4" playsinline preload="auto"></video>
-        <video id="trap-vid-1" class="trap-vid" src="assets/trap-run-2.mp4" playsinline preload="auto"></video>
-        <video id="trap-vid-2" class="trap-vid" src="assets/trap-run-3.mp4" playsinline preload="auto"></video>
-        <video id="trap-vid-3" class="trap-vid" src="assets/trap-run-4.mp4" playsinline preload="auto"></video>
-        <canvas id="trap-canvas" aria-hidden="true"></canvas>
-      </div>
-
       <!-- FACE-OFF: the chained three-on-one battle films ARE the scene, from the first frame -->
       <div class="layer" id="layer-faceoff">
         <video id="fo-battle-0" class="fo-battle" src="assets/faceoff-battle-1.mp4" playsinline preload="auto"></video>
@@ -592,15 +519,6 @@
       </div>
 
       <div id="stars" aria-hidden="true"></div>
-
-      <!-- DODGE cutaway films: one plays full-screen over the trap film per caught dodge -->
-      <div id="dodge-films" aria-hidden="true">
-        <video id="dodge-vid-0" src="assets/dodge-duck.mp4" playsinline preload="auto"></video>
-        <video id="dodge-vid-1" src="assets/dodge-weave.mp4" playsinline preload="auto"></video>
-        <video id="dodge-vid-2" src="assets/dodge-backflip.mp4" playsinline preload="auto"></video>
-        <video id="dodge-vid-3" src="assets/dodge-slide.mp4" playsinline preload="auto"></video>
-        <video id="dodge-vid-4" src="assets/dodge-spin.mp4" playsinline preload="auto"></video>
-      </div>
 
       <div id="faceoff-ui" aria-hidden="true">
         <div class="zpips p0" id="zpips-0"><span class="ztype t0">FIRE SWORD</span><i></i><i></i><i></i></div>
@@ -638,17 +556,6 @@
         </div>
       </div>
 
-      <!-- BLOCK prompt: the emblem shield IS the prompt — tap the shield itself -->
-      <div id="block-shield">
-        <div id="block-label">BLOCK!</div>
-        <div id="block-ring-wrap">
-          <img id="block-img" src="assets/block-shield.webp" alt="" />
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,246,229,0.22)" stroke-width="6" />
-            <circle id="block-ring" cx="60" cy="60" r="54" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0" />
-          </svg>
-        </div>
-      </div>
       <div id="block-spark" aria-hidden="true"></div>
 
       <div class="overlay" id="title-ui">
@@ -657,7 +564,7 @@
         <p class="game-sub">&mdash; THE DOOR &mdash;</p>
         <p class="premise">The Mystic Shadow's HP hit zero &mdash; and she <strong>vanished</strong>. Not dead. She teleported&hellip; and past Dungeon 6, a door is standing where no door should be. Doors in her world are <strong>hungry</strong>.</p>
         <button class="btn" id="start-btn" type="button">PLAY PREVIEW</button>
-        <p class="howto">When a prompt flashes, hit it before its ring runs out &mdash; tap it, swipe its way, or use the arrow keys.<br />Dodge the tentacle chase, then you are teleported to a <strong>trap room</strong> &mdash; a living parallax chamber where he runs through ever-changing camera angles while <strong>ninja stars</strong> streak in live from the walls: <strong>dodge</strong> them, or meet them with the <strong>shield</strong>, at the chase's own brutal pace &mdash; the same 0.7-second rings, the same no-breathing-room pressure, and <strong>3 hits ends the run</strong>. Survive the room and the run <strong>keeps going</strong>, back to the chase, then the <strong>face-off</strong>: three special zombies &mdash; one with a <strong>fire sword</strong>, one throwing <strong>ninja stars</strong>, one fighting <strong>karate</strong> &mdash; and they attack <strong>together, in waves</strong>: dodge one while you block another's stars. <strong>Strike</strong> each in its recovery &mdash; 3 strikes drops each one. The fight runs in <strong>40-second rounds</strong> that chain one into the next, strikes and hits carried over, until all three are down. Lose the fight and it's <strong>back to the beginning of the demo</strong>. The run is endless and random every loop &middot; 3 grabs in the chase, 3 hits in the trap room or the face-off, and it eats you.</p>
+        <p class="howto">When a prompt flashes, hit it before its ring runs out &mdash; tap it, swipe its way, or use the arrow keys.<br />Dodge the tentacle chase and you break straight into the <strong>face-off</strong>: three special zombies &mdash; one with a <strong>fire sword</strong>, one throwing <strong>ninja stars</strong>, one fighting <strong>karate</strong> &mdash; and they attack <strong>together, in waves</strong>: dodge one while you block another's stars. <strong>Strike</strong> each in its recovery &mdash; 3 strikes drops each one. The fight runs in <strong>40-second rounds</strong> that chain one into the next, strikes and hits carried over, until all three are down. Lose the fight and it's <strong>back to the beginning of the demo</strong>. The run is endless and random every loop &middot; 3 grabs in the chase, 3 hits in the face-off, and it eats you.</p>
       </div>
 
       <div class="overlay hidden" id="end-ui">
@@ -674,13 +581,13 @@
       </div>
     </div>
 
-    <!-- RUNNING SOUND (2026-12-28): plain <audio> elements, the proven path.
-         chase-track = the fast-paced taiko soundtrack loop under the chase
-         and the trap room; run-steps = the footfall/cloth loop under the
-         run; the three one-shots are event-driven (star whoosh, block
-         spark-clang, tentacle grab sting). Sources/credits/levels:
-         ~/workspace/dungeon-7-audio/README.md and DESIGN.md item 27. -->
-    <audio id="mus-track" src="assets/chase-track.mp3" loop preload="auto"></audio>
+    <!-- RUNNING SOUND: plain <audio> elements, the proven path.
+         mus-track = "SCP-x4x" by Kevin MacLeod (incompetech.com), licensed
+         CC BY 4.0, streamed from incompetech.com and looped under the chase
+         at the 0.48 fight-mix level; run-steps = the footfall/cloth loop
+         under the run; the three one-shots are event-driven (star whoosh,
+         block spark-clang, tentacle grab sting). -->
+    <audio id="mus-track" src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/SCP-x4x.mp3" loop preload="auto"></audio>
     <audio id="sfx-steps" src="assets/run-steps.mp3" loop preload="auto"></audio>
     <audio id="sfx-whoosh-el" src="assets/sfx-star-whoosh.mp3" preload="auto"></audio>
     <audio id="sfx-clang-el" src="assets/sfx-clang.mp3" preload="auto"></audio>
@@ -694,7 +601,6 @@
       var layerVista = document.getElementById("layer-vista");
       var layerDoor = document.getElementById("layer-door");
       var layerChase = document.getElementById("layer-chase");
-      var layerTrap = document.getElementById("layer-trap");
       var layerFaceoff = document.getElementById("layer-faceoff");
       var layerChomp = document.getElementById("layer-chomp");
       var doorZoom = document.getElementById("door-zoom");
@@ -726,24 +632,7 @@
       var vidClosed = document.getElementById("vid-closed");
       var vidGlow = document.getElementById("vid-glow");
       var vidBurst = document.getElementById("vid-burst");
-      var trapEntryVid = document.getElementById("trap-entry-vid");
-      var trapCanvas = document.getElementById("trap-canvas");
-      var trapVids = [
-        document.getElementById("trap-vid-0"),
-        document.getElementById("trap-vid-1"),
-        document.getElementById("trap-vid-2"),
-        document.getElementById("trap-vid-3")
-      ];
-      var shieldEl = document.getElementById("block-shield");
-      var blockRing = document.getElementById("block-ring");
       var sparkEl = document.getElementById("block-spark");
-      var dodgeVids = [
-        document.getElementById("dodge-vid-0"),
-        document.getElementById("dodge-vid-1"),
-        document.getElementById("dodge-vid-2"),
-        document.getElementById("dodge-vid-3"),
-        document.getElementById("dodge-vid-4")
-      ];
       var foBattle = [
         document.getElementById("fo-battle-0"),
         document.getElementById("fo-battle-1"),
@@ -764,20 +653,18 @@
       var whooshEl = document.getElementById("sfx-whoosh-el");
       var clangEl = document.getElementById("sfx-clang-el");
       var grabEl = document.getElementById("sfx-grab-el");
-      musTrack.volume = 0.5;
+      musTrack.volume = 0.48;
       stepsEl.volume = 0.32;
       whooshEl.volume = 0.42;
       clangEl.volume = 0.5;
       grabEl.volume = 0.55;
-      for (var tvi = 0; tvi < trapVids.length; tvi++) trapVids[tvi].volume = 0.4;
-      for (var dvi = 0; dvi < dodgeVids.length; dvi++) dodgeVids[dvi].volume = 0.5;
       for (var fvi = 0; fvi < foBattle.length; fvi++) foBattle[fvi].volume = 0.4;
 
-      var MAX_HITS = 3;      // trap room + face-off hit limit
+      var MAX_HITS = 3;      // face-off hit limit
       var CHASE_GRABS = 3;   // chase only: 3 grabs and you're eaten (Jimmy 2026-12-28)
       function segLimit() { return segment === "chase" ? CHASE_GRABS : MAX_HITS; }
       var RING_C = 339.3;
-      var SEG_NAMES = { chase: "THE CHASE", trap: "TRAP ROOM", faceoff: "FACE-OFF" };
+      var SEG_NAMES = { chase: "THE CHASE", faceoff: "FACE-OFF" };
 
       /* ================= tiny synth sounds (no music) ================= */
       var AC = null;
@@ -837,9 +724,8 @@
       }
       /* ================= running sound: plain <audio> (2026-12-28) =================
          The soundtrack loop and the footfall loop share one lifecycle: they
-         start with the chase, run through the chase AND the trap room
-         (startRunSound only plays if paused, so the teleport cuts never
-         restart the track), and stop + rewind at the face-off, the eaten
+         start with the chase (startRunSound only plays if paused, so
+         cuts never restart the track) and stop + rewind at the face-off, the eaten
          film, the end cards and the title — the same handling the films
          get. The face-off keeps its own film audio; no loop runs there.
          One-shots are event-driven. A rejected play() is always swallowed:
@@ -879,10 +765,10 @@
       function sfxLose() { var n = [392, 330, 262, 196]; for (var i = 0; i < n.length; i++) (function (f, t) { setTimeout(function () { blip(f, 0.26, "sawtooth", 0.11); }, t); })(n[i], i * 130); }
 
       /* ================= state machine =================
-         Phases loop forever: 0 chase -> 1 trap -> 2 chase -> 3 face-off -> success card.
+         Phases loop forever: 0 chase -> 1 face-off -> success card.
          Every prompt position, gap, wave, striker and (on later loops) segment
          length is rolled fresh from Math.random at run time. No seeds, no tables. */
-      var state = "title"; // title black reveal glow burst chase trap faceoff eaten end
+      var state = "title"; // title black reveal glow burst chase faceoff eaten end
       var timers = [];
       function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
       function clearTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
@@ -890,11 +776,10 @@
       var totalDodges = 0;      // running total across ALL segments and loops
       var segDodges = 0;        // progress inside the current segment
       var segNeed = 10;         // dodges needed in the current segment
-      var hits = 0;             // grabs (chase) or hits (trap / face-off), reset per segment
-      var phase = 0;            // 0 chase, 1 trap, 2 chase, 3 face-off
-      var segment = "chase";    // chase | trap | faceoff
-      var chaseCount = 0, trapCount = 0; // totals across loops (drive length variation)
-      var cycleChase = 0;       // chases seen inside the current cycle (0 = first, 1 = second)
+      var hits = 0;             // grabs (chase) or hits (face-off), reset per segment
+      var phase = 0;            // 0 chase, 1 face-off
+      var segment = "chase";    // chase | faceoff
+      var chaseCount = 0;       // chases across loops (drives length variation)
       var runStart = 0, runSecs = 0;
       var failCause = "chase";
       var zombies = [3, 3, 3];  // strikes remaining per zombie in the face-off
@@ -923,11 +808,10 @@
       var foFightOver = false;
       var faceoffFail = false;  // the fail card's button restarts the whole demo
 
-      function isActive() { return state === "chase" || state === "trap" || state === "faceoff"; }
+      function isActive() { return state === "chase" || state === "faceoff"; }
 
       function segProgressText() {
         if (segment === "faceoff") return "FACE-OFF \u00B7 ROUND " + foRound + " \u00B7 DOWN " + zombiesDown + " / 3";
-        if (segment === "trap") return "TRAP ROOM \u00B7 DODGED " + segDodges;
         return SEG_NAMES[segment] + " \u00B7 " + segDodges + " / " + segNeed;
       }
       function updateHud() {
@@ -937,7 +821,7 @@
         grabsNum.textContent = hits + " / " + segLimit();
         grabsChip.className = "hud-chip" + (hits >= segLimit() ? " doom" : (hits > 0 ? " hurt" : ""));
         grabsChip.id = "grabs-chip";
-        grabsChip.style.display = ""; // the hits chip stays up in the trap room too: 3 hits fails it
+        grabsChip.style.display = ""; // the hits chip stays up in the face-off too: 3 hits fails it
         var vbase = hits >= 2 ? "g2" : (hits === 1 ? "g1" : "");
         if (vignette.classList.contains("pulse")) vbase += " pulse";
         vignette.className = vbase;
@@ -967,562 +851,6 @@
              .catch(function () {});
           }
         } catch (e) {}
-      }
-
-      /* Trap films: four running segments chained back-to-back. Each trap-room
-         visit rolls a fresh random order of the four; segments play one after
-         another seamlessly, none repeats until all four have played, then a
-         fresh order is rolled and the chain keeps going. The chain fades in
-         over the animated entry film the moment the barrage's first prompt
-         starts, and is stopped on every exit. Dodge cutaways play over it
-         while the current segment keeps rolling underneath. */
-      var trapOrder = [], trapOrderIdx = 0, trapChainOn = false;
-      function rollTrapOrder() {
-        var order = [0, 1, 2, 3];
-        for (var i = order.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
-        }
-        return order;
-      }
-      function playTrapSegment() {
-        var idx = trapOrder[trapOrderIdx];
-        for (var i = 0; i < trapVids.length; i++) {
-          if (i !== idx) { trapVids[i].classList.remove("on"); try { trapVids[i].pause(); } catch (e) {} }
-        }
-        var v = trapVids[idx];
-        try { v.currentTime = 0; } catch (e) {}
-        v.classList.add("on");
-        var p = v.play(); if (p && p.catch) p.catch(function () {});
-      }
-      function advanceTrapChain(endedVid) {
-        if (!trapChainOn) return;
-        if (endedVid !== trapVids[trapOrder[trapOrderIdx]]) return; // stale segment
-        trapOrderIdx++;
-        if (trapOrderIdx >= trapOrder.length) {
-          trapOrder = rollTrapOrder(); // all four played: fresh random order, keep chaining
-          trapOrderIdx = 0;
-        }
-        playTrapSegment();
-      }
-      for (var tei = 0; tei < trapVids.length; tei++) {
-        (function (v) {
-          v.addEventListener("ended", function () { advanceTrapChain(v); });
-        })(trapVids[tei]);
-      }
-      function startTrapFilm() {
-        if (trapChainOn) return;
-        trapChainOn = true;
-        trapOrder = rollTrapOrder();
-        trapOrderIdx = 0;
-        playTrapSegment();
-      }
-      function stopTrapFilm() {
-        stopTrapParallax();
-        trapChainOn = false;
-        for (var i = 0; i < trapVids.length; i++) {
-          trapVids[i].classList.remove("on");
-          try { trapVids[i].pause(); } catch (e) {}
-        }
-        try { trapEntryVid.pause(); } catch (e) {}
-        stopDodgeFilms();
-      }
-      function playTrapEntry() {
-        try { trapEntryVid.currentTime = 0; } catch (e) {}
-        var p = trapEntryVid.play(); if (p && p.catch) p.catch(function () {});
-      }
-
-      /* ================= TRAP ROOM PARALLAX ENGINE (2026-12-28) =================
-         The trap room is a LIVE parallax segment now, built the way the
-         d7-format-demos Format 2 beat proved: the chamber in separated
-         painted layers scrolling at different speeds, the samurai as
-         painted sprite frames flipped at 12fps, and ninja stars as drawn
-         real-time projectiles with motion trails and spark bursts —
-         nothing is baked into a film. Four camera angles chain in a fresh
-         random order (no repeat until all four played, then a fresh
-         shuffle), crossfading at their boundaries like the film segments
-         did: SIDE tracking, TOWARD camera, AWAY down the corridor, and a
-         LOW THREE-QUARTER. Every prompt rides a prompt star: it streaks
-         in from a wall and arrives exactly as the prompt's 0.7s window
-         empties — a caught DODGE means he dodges and it streaks past; a
-         caught BLOCK deflects it off the shield in sparks; a miss hits.
-         CINEMATIC RESTYLE (2026-12-28): all layers and sprite frames
-         repainted in the heightened shonen cut — richer saturation, sharp
-         cel shading, violet rim light, the low three-quarter at a true
-         low hero angle, dodge cloaks whipping in huge arcs — and the
-         canvas gained live cinematic effects: speed-line flares on prompt
-         spawns and near-misses, glowing star trails with hot cores on
-         curved/spiral-capable paths, a white-gold impact flash with a
-         fat spark burst on caught BLOCKs, and spark bursts where stars
-         strike walls and floor. Tuning untouched. */
-      var PX_ANGLES = ["side", "toward", "away", "tq"];
-      var PX_SEG_MS = 8000;
-      var pxCtx = trapCanvas.getContext("2d");
-      function pxImg(src) { var i = new Image(); i.src = src; return i; }
-      var pxLay = {
-        far: pxImg("assets/px-far.webp"), mid: pxImg("assets/px-mid.png"),
-        floor: pxImg("assets/px-floor.webp"), fgL: pxImg("assets/px-fg-left.png"),
-        fgR: pxImg("assets/px-fg-right.png"), endwall: pxImg("assets/px-endwall.webp"),
-        pillar: pxImg("assets/px-pillar.png"), floorP: pxImg("assets/px-floor-persp.webp")
-      };
-      var pxRun = {}, pxDodge = {};
-      (function () {
-        var names = ["side", "toward", "away", "tq"];
-        for (var n = 0; n < names.length; n++) {
-          pxRun[names[n]] = []; pxDodge[names[n]] = [];
-          for (var i = 0; i < 8; i++) pxRun[names[n]].push(pxImg("assets/px-run-" + names[n] + "-" + i + ".png"));
-          for (var j = 0; j < 4; j++) pxDodge[names[n]].push(pxImg("assets/px-dodge-" + names[n] + "-" + j + ".png"));
-        }
-      })();
-      var px = {
-        on: false, raf: 0, lastTs: 0, W: 0, H: 0,
-        order: [], idx: 0, segStart: 0, fade: 0, snap: null,
-        off: { far: 0, mid: 0, floor: 0 }, stars: [], parts: [], wisps: [],
-        flares: [], flashes: [],
-        starTimer: 0, pstar: null, mode: "run", dodgeT0: 0,
-        samX: 0, samY: 0, pillars: []
-      };
-      for (var pwi = 0; pwi < 7; pwi++) px.wisps.push({ x: Math.random(), y: 0.68 + Math.random() * 0.26, s: 90 + Math.random() * 150, v: 9 + Math.random() * 16, a: 0.05 + Math.random() * 0.07 });
-      for (var ppi = 0; ppi < 4; ppi++) px.pillars.push({ side: ppi % 2 === 0 ? -1 : 1, z: ppi * 0.25 + 0.08, speed: 0.5 + Math.random() * 0.14 });
-
-      function pxAngle() { return PX_ANGLES[px.order[px.idx]] || "side"; }
-      function pxSamuraiPos() { return { x: px.samX || window.innerWidth / 2, y: px.samY || window.innerHeight * 0.6 }; }
-      function pxResize() {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        px.W = trapCanvas.clientWidth || window.innerWidth;
-        px.H = trapCanvas.clientHeight || window.innerHeight;
-        trapCanvas.width = px.W * dpr; trapCanvas.height = px.H * dpr;
-        pxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      window.addEventListener("resize", function () { if (px.on) pxResize(); });
-
-      function pxTile(im, y, h, offset) {
-        if (!im.complete || !im.naturalWidth) return;
-        var W = px.W;
-        var tw = im.naturalWidth * (h / im.naturalHeight);
-        var start = -(offset % (tw * 2));
-        for (var x = start; x < W; x += tw) {
-          var flip = Math.round((x + offset) / tw) % 2 !== 0;
-          pxCtx.save();
-          if (flip) { pxCtx.translate(x + tw, y); pxCtx.scale(-1, 1); pxCtx.drawImage(im, 0, 0, tw, h); }
-          else pxCtx.drawImage(im, x, y, tw, h);
-          pxCtx.restore();
-        }
-      }
-      function pxStarShape(x, y, r, rot) {
-        var c = pxCtx;
-        c.save(); c.translate(x, y); c.rotate(rot);
-        c.beginPath();
-        for (var i = 0; i < 8; i++) {
-          var ang = i * Math.PI / 4, rad = i % 2 === 0 ? r : r * 0.42;
-          var X = Math.cos(ang) * rad, Y = Math.sin(ang) * rad;
-          if (i === 0) c.moveTo(X, Y); else c.lineTo(X, Y);
-        }
-        c.closePath(); c.fillStyle = "#e6ebff"; c.fill();
-        c.fillStyle = "#7c6bb0"; c.beginPath(); c.arc(0, 0, r * 0.22, 0, 7); c.fill();
-        c.restore();
-      }
-      function pxBurst(x, y, col, n) {
-        for (var i = 0; i < (n || 16); i++) {
-          var a = Math.random() * 6.29, sp = 70 + Math.random() * 230;
-          px.parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: 1, col: col });
-        }
-      }
-      /* Cinematic speed-line flare (2026-12-28 restyle): radiating lines
-         burst briefly from a focal point — a prompt spawn, a near-miss,
-         a star getting through — then fade fast. Never a standing overlay. */
-      function pxFlare(x, y, pow, col) {
-        px.flares.push({ x: x, y: y, t0: performance.now(), dur: 230 + Math.random() * 130,
-          n: 14 + Math.floor(Math.random() * 8), pow: pow || 1, rot: Math.random() * 6.29,
-          seed: Math.random() * 100, col: col || "196,168,255" });
-      }
-      function pxDrawFlares(now) {
-        var c = pxCtx;
-        px.flares = px.flares.filter(function (f) { return now - f.t0 < f.dur; });
-        for (var i = 0; i < px.flares.length; i++) {
-          var f = px.flares[i], t = (now - f.t0) / f.dur;
-          var a = Math.pow(1 - t, 2) * 0.8;
-          var reach = (70 + f.pow * 150) * (0.3 + 0.7 * t);
-          c.save();
-          c.globalCompositeOperation = "lighter";
-          c.lineCap = "round";
-          for (var k = 0; k < f.n; k++) {
-            var ang = f.rot + (k / f.n) * 6.283 + Math.sin(f.seed + k * 2.7) * 0.14;
-            var ln = reach * (0.55 + 0.45 * Math.abs(Math.sin(f.seed * 3 + k * 1.93)));
-            var x0 = f.x + Math.cos(ang) * ln * 0.25, y0 = f.y + Math.sin(ang) * ln * 0.25;
-            var x1 = f.x + Math.cos(ang) * ln, y1 = f.y + Math.sin(ang) * ln;
-            c.strokeStyle = "rgba(" + f.col + "," + (a * (0.45 + 0.55 * Math.abs(Math.sin(k * 2.3 + f.seed)))) + ")";
-            c.lineWidth = 1.6 + f.pow * 1.1;
-            c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-          }
-          c.restore();
-        }
-      }
-      /* Impact flash: a white-gold radial pop at a caught BLOCK, ~190ms. */
-      function pxFlash(x, y, r) {
-        px.flashes.push({ x: x, y: y, t0: performance.now(), dur: 190, r: r || 130 });
-      }
-      function pxDrawFlashes(now) {
-        var c = pxCtx;
-        px.flashes = px.flashes.filter(function (f) { return now - f.t0 < f.dur; });
-        for (var i = 0; i < px.flashes.length; i++) {
-          var f = px.flashes[i], t = (now - f.t0) / f.dur;
-          var r = f.r * (0.55 + 0.45 * t);
-          var g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
-          g.addColorStop(0, "rgba(255,255,244," + (0.95 * (1 - t)) + ")");
-          g.addColorStop(0.35, "rgba(255,222,130," + (0.55 * (1 - t)) + ")");
-          g.addColorStop(1, "rgba(255,190,80,0)");
-          c.save();
-          c.globalCompositeOperation = "lighter";
-          c.fillStyle = g;
-          c.fillRect(f.x - r, f.y - r, r * 2, r * 2);
-          c.restore();
-        }
-      }
-      function pxFigure(frames, cx, feetY, sH, lean) {
-        var now = performance.now();
-        var fr;
-        if (px.mode === "dodge") {
-          var k = Math.floor((now - px.dodgeT0) / (1000 / 12));
-          if (k >= 4) { px.mode = "run"; fr = frames.run[Math.floor(now / (1000 / 12)) % 8]; }
-          else fr = frames.dodge[k];
-        } else fr = frames.run[Math.floor(now / (1000 / 12)) % 8];
-        if (!fr || !fr.complete || !fr.naturalWidth) return;
-        var sw = sH * (fr.naturalWidth / fr.naturalHeight);
-        var c = pxCtx;
-        c.save();
-        c.translate(cx, feetY - sH / 2);
-        if (lean) c.rotate(lean);
-        c.drawImage(fr, -sw / 2, -sH / 2, sw, sH);
-        c.restore();
-        px.samX = cx; px.samY = feetY - sH * 0.55;
-      }
-      function pxFgMist() {
-        var c = pxCtx, W = px.W, H = px.H;
-        for (var i = 0; i < px.wisps.length; i++) {
-          var m = px.wisps[i];
-          m.x += (m.v * 0.016) / W; if (m.x > 1.25) m.x = -0.25;
-          var gx = m.x * W, gy = m.y * H;
-          var g = c.createRadialGradient(gx, gy, 0, gx, gy, m.s);
-          g.addColorStop(0, "rgba(178,160,255," + m.a + ")");
-          g.addColorStop(1, "rgba(178,160,255,0)");
-          c.fillStyle = g;
-          c.fillRect(gx - m.s, gy - m.s * 0.4, m.s * 2, m.s * 0.8);
-        }
-      }
-      function pxFgPillars(now, big) {
-        var c = pxCtx, W = px.W, H = px.H;
-        var sway = Math.sin(now / 1000 * 0.55) * (big ? 14 : 9), fgH = H * (big ? 1.14 : 1.02);
-        if (pxLay.fgL.complete && pxLay.fgL.naturalWidth) {
-          var wl = fgH * (pxLay.fgL.naturalWidth / pxLay.fgL.naturalHeight);
-          c.drawImage(pxLay.fgL, -wl * 0.34 + sway, -H * 0.01, wl, fgH);
-        }
-        if (pxLay.fgR.complete && pxLay.fgR.naturalWidth) {
-          var wr = fgH * (pxLay.fgR.naturalWidth / pxLay.fgR.naturalHeight);
-          c.drawImage(pxLay.fgR, W - wr * 0.66 - sway, -H * 0.01, wr, fgH);
-        }
-      }
-      function pxDrawSide(dt, now) {
-        var W = px.W, H = px.H;
-        px.off.far += 26 * dt; px.off.mid += 84 * dt; px.off.floor += 250 * dt;
-        pxTile(pxLay.far, -H * 0.02, H * 0.78, px.off.far);
-        pxTile(pxLay.mid, H * 0.03, H * 0.76, px.off.mid);
-        pxTile(pxLay.floor, H * 0.72, H * 0.30, px.off.floor);
-        var feetY = H * 0.865 + Math.sin(now / 1000 * 13) * H * 0.006;
-        pxFigure({ run: pxRun.side, dodge: pxDodge.side }, W * 0.5, feetY, H * 0.44, -0.045 + Math.sin(now / 1000 * 13) * 0.012);
-        pxFgPillars(now, false);
-        pxFgMist();
-      }
-      function pxDrawTq(dt, now) {
-        var W = px.W, H = px.H;
-        px.off.far += 40 * dt; px.off.mid += 130 * dt; px.off.floor += 330 * dt;
-        pxTile(pxLay.far, -H * 0.06, H * 0.62, px.off.far);
-        pxTile(pxLay.mid, 0, H * 0.68, px.off.mid);
-        pxTile(pxLay.floor, H * 0.60, H * 0.42, px.off.floor);
-        var feetY = H * 0.95 + Math.sin(now / 1000 * 13) * H * 0.005;
-        pxFigure({ run: pxRun.tq, dodge: pxDodge.tq }, W * 0.47, feetY, H * 0.56, -0.03 + Math.sin(now / 1000 * 13) * 0.01);
-        pxFgPillars(now, true);
-        pxFgMist();
-      }
-      function pxDrawCorridor(dt, now, dir) {
-        var W = px.W, H = px.H, c = pxCtx;
-        var phase = Math.min(1, (now - px.segStart) / PX_SEG_MS);
-        var s = dir > 0 ? 1 + 0.07 * phase : 1.07 - 0.07 * phase;
-        // the corridor's far end: breathing closer (toward) or receding (away)
-        var ew = pxLay.endwall;
-        if (ew.complete && ew.naturalWidth) {
-          var dh = H * s, dw = dh * (ew.naturalWidth / ew.naturalHeight);
-          if (dw < W * s) { dw = W * s; dh = dw * (ew.naturalHeight / ew.naturalWidth); }
-          c.drawImage(ew, (W - dw) / 2, (H - dh) / 2, dw, dh);
-        } else { c.fillStyle = "#0a0518"; c.fillRect(0, 0, W, H); }
-        // the floor rushing through a perspective trapezoid
-        var horizon = H * 0.52;
-        c.save();
-        c.beginPath();
-        c.moveTo(W * 0.30, horizon); c.lineTo(W * 0.70, horizon);
-        c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.clip();
-        var fp = pxLay.floorP;
-        if (fp.complete && fp.naturalWidth) {
-          var fh = H * 0.60, fw = fh * (fp.naturalWidth / fp.naturalHeight);
-          if (fw < W * 1.5) { fw = W * 1.5; fh = fw * (fp.naturalHeight / fp.naturalWidth); }
-          var spd = dir > 0 ? 430 : 300;
-          var off = (now / 1000 * spd) % fh;
-          for (var yy = horizon - fh + off; yy < H; yy += fh) {
-            c.drawImage(fp, (W - fw) / 2, yy, fw, fh);
-          }
-        }
-        var grad = c.createLinearGradient(0, horizon, 0, H);
-        grad.addColorStop(0, "rgba(7,3,18,.5)"); grad.addColorStop(0.35, "rgba(7,3,18,0)");
-        c.fillStyle = grad; c.fillRect(0, horizon, W, H - horizon);
-        c.restore();
-        // pillar pairs sweeping out past the camera
-        for (var i = 0; i < px.pillars.length; i++) {
-          var p = px.pillars[i];
-          p.z += dt * p.speed * (dir > 0 ? 1 : 0.8);
-          if (p.z > 1) p.z -= 1;
-          var pil = pxLay.pillar;
-          if (!pil.complete || !pil.naturalWidth) continue;
-          var ph = H * (0.16 + 1.05 * p.z * p.z);
-          var pw = ph * (pil.naturalWidth / pil.naturalHeight);
-          var cxp = W / 2 + p.side * (0.13 + 0.60 * p.z) * W;
-          var yBase = H * (0.54 + 0.46 * p.z);
-          c.save();
-          c.globalAlpha = 0.2 + 0.8 * p.z;
-          c.drawImage(pil, cxp - pw / 2, yBase - ph, pw, ph);
-          c.restore();
-        }
-        // the runner himself
-        if (dir > 0) {
-          var breathe = 1 + 0.03 * Math.sin(now / 90);
-          pxFigure({ run: pxRun.toward, dodge: pxDodge.toward }, W * 0.5, H * 0.90, H * 0.52 * breathe, 0);
-        } else {
-          pxFigure({ run: pxRun.away, dodge: pxDodge.away }, W * 0.5, H * 0.74, H * 0.34, 0);
-        }
-        pxFgMist();
-      }
-      function pxSpawnAmbient() {
-        var fromLeft = Math.random() < 0.5;
-        px.stars.push({ x: fromLeft ? -24 : px.W + 24, y: px.H * (0.2 + Math.random() * 0.42),
-          vx: (fromLeft ? 1 : -1) * (260 + Math.random() * 180), vy: 0, rot: 0, vr: (Math.random() - 0.5) * 16,
-          // ~45% of ambient stars arc on a curved, spiralling path instead
-          // of flying ruler-straight, like the reference's star spiral
-          curve: Math.random() < 0.45 ? (0.35 + Math.random() * 0.85) * (Math.random() < 0.5 ? -1 : 1) : 0,
-          r: 11 + Math.random() * 6, trail: [], defl: false });
-      }
-      function pxLaunchPromptStar(kind, tx, ty, durMs) {
-        var W = px.W, H = px.H;
-        var wall = Math.floor(Math.random() * 3); // left, right or top — re-rolled per prompt
-        var sx, sy;
-        if (wall === 0) { sx = -30; sy = ty + (Math.random() * 120 - 60); }
-        else if (wall === 1) { sx = W + 30; sy = ty + (Math.random() * 120 - 60); }
-        else { sx = tx + (Math.random() * 120 - 60); sy = -30; }
-        px.pstar = { kind: kind, x: sx, y: sy, sx: sx, sy: sy, tx: tx, ty: ty,
-          t0: performance.now(), dur: durMs, state: "fly", rot: 0, vx: 0, vy: 0, r: 13, trail: [],
-          // most prompt stars bow out on a curved arc on their way in
-          curve: Math.random() < 0.6 ? (50 + Math.random() * 130) * (Math.random() < 0.5 ? -1 : 1) : 0 };
-        pxFlare(tx, ty, 0.85); // speed lines flare at the target as the prompt spawns
-      }
-      function pxPlayDodge() { px.mode = "dodge"; px.dodgeT0 = performance.now(); }
-      function pxDodgeCaught() {
-        pxPlayDodge();
-        if (px.pstar && px.pstar.state === "fly") { px.pstar.state = "pass"; px.pstar.t0 = performance.now(); }
-        var sp = pxSamuraiPos();
-        pxFlare(sp.x, sp.y, 1.05); // near-miss: the star streaks past him, lines flare
-      }
-      function pxBlockCaught(x, y) {
-        // caught BLOCK: a real impact — white-gold flash, a fat spark burst
-        // and a speed-line flare off the shield, bigger than a plain deflect
-        pxFlash(x, y, 140);
-        pxFlare(x, y, 1.25, "255,222,140");
-        pxBurst(x, y, "#ffe98a", 30);
-        pxBurst(x, y, "#ffffff", 10);
-        if (px.pstar) {
-          px.pstar.x = x; px.pstar.y = y;
-          px.pstar.state = "deflect";
-          px.pstar.vx = (x < px.W / 2 ? -1 : 1) * (300 + Math.random() * 200);
-          px.pstar.vy = -(380 + Math.random() * 160);
-          px.pstar.t0 = performance.now();
-        }
-      }
-      function pxPromptMissed() {
-        if (!px.pstar) return;
-        if (px.pstar.kind === "block" && px.pstar.state === "fly") {
-          // the star gets through the shield's spot and on into him
-          var sp = pxSamuraiPos();
-          px.pstar.sx = px.pstar.x; px.pstar.sy = px.pstar.y;
-          px.pstar.tx = sp.x; px.pstar.ty = sp.y;
-          px.pstar.t0 = performance.now(); px.pstar.dur = 200;
-        }
-      }
-      function pxAdvanceSeg(now) {
-        // crossfade: the old angle's last frame is held as a snapshot
-        // over the new angle and melts away, like the film chain's fades
-        if (!px.snap) px.snap = document.createElement("canvas");
-        px.snap.width = trapCanvas.width; px.snap.height = trapCanvas.height;
-        var sc = px.snap.getContext("2d");
-        sc.drawImage(trapCanvas, 0, 0);
-        px.fade = 1;
-        px.idx++;
-        if (px.idx >= px.order.length) { px.order = rollTrapOrder(); px.idx = 0; }
-        px.segStart = now;
-        px.mode = "run";
-      }
-      function pxLoop(ts) {
-        if (!px.on) return;
-        if (state !== "trap") { stopTrapParallax(); return; }
-        px.raf = requestAnimationFrame(pxLoop);
-        var dt = Math.min(0.05, (ts - px.lastTs) / 1000 || 0.016); px.lastTs = ts;
-        var now = performance.now();
-        var W = px.W, H = px.H, c = pxCtx;
-        if (now - px.segStart >= PX_SEG_MS) pxAdvanceSeg(now);
-        c.clearRect(0, 0, W, H);
-        var ang = pxAngle();
-        if (ang === "side") pxDrawSide(dt, now);
-        else if (ang === "tq") pxDrawTq(dt, now);
-        else if (ang === "toward") pxDrawCorridor(dt, now, 1);
-        else pxDrawCorridor(dt, now, -1);
-        // ambient stars: live projectiles with long glowing trails,
-        // some arcing on curved spiral paths, deflecting off him
-        px.starTimer -= dt;
-        if (px.starTimer <= 0) { pxSpawnAmbient(); px.starTimer = 0.5 + Math.random() * 0.85; }
-        px.stars = px.stars.filter(function (st) {
-          if (st.x > -50 && st.x < W + 50 && st.y > -60 && st.y < H + 40) return true;
-          // a star striking the floor or a wall bursts in sparks on its way out
-          if (st.y >= H + 40) pxBurst(Math.max(6, Math.min(W - 6, st.x)), H - 8, "#c4b5fd", 10);
-          else if (st.x <= -50 || st.x >= W + 50) pxBurst(st.x <= -50 ? 5 : W - 5, Math.max(10, Math.min(H - 10, st.y)), "#c4b5fd", 8);
-          return false;
-        });
-        for (var si = 0; si < px.stars.length; si++) {
-          var st = px.stars[si];
-          st.trail.push({ x: st.x, y: st.y });
-          if (st.trail.length > 16) st.trail.shift();
-          if (st.defl) { st.y += st.vy * dt; st.vy += 500 * dt; st.x += st.vx * dt; }
-          else if (st.curve) {
-            var ca = Math.cos(st.curve * dt), sa = Math.sin(st.curve * dt);
-            var nvx = st.vx * ca - st.vy * sa, nvy = st.vx * sa + st.vy * ca;
-            st.vx = nvx; st.vy = nvy;
-            st.x += st.vx * dt; st.y += st.vy * dt;
-          } else st.x += st.vx * dt;
-          st.rot += st.vr * dt;
-          // the trail: a glowing streak, faint tail to a bright hot core
-          c.save();
-          c.globalCompositeOperation = "lighter";
-          c.lineCap = "round";
-          for (var ti = 1; ti < st.trail.length; ti++) {
-            var tp0 = st.trail[ti - 1], tp = st.trail[ti], fr = ti / st.trail.length;
-            c.strokeStyle = "rgba(150,110,255," + (fr * 0.34) + ")";
-            c.lineWidth = st.r * 0.95 * fr;
-            c.beginPath(); c.moveTo(tp0.x, tp0.y); c.lineTo(tp.x, tp.y); c.stroke();
-            c.strokeStyle = "rgba(226,214,255," + (fr * 0.5) + ")";
-            c.lineWidth = st.r * 0.34 * fr;
-            c.beginPath(); c.moveTo(tp0.x, tp0.y); c.lineTo(tp.x, tp.y); c.stroke();
-          }
-          c.restore();
-          c.save();
-          c.shadowColor = "rgba(167,139,250,.95)"; c.shadowBlur = 14;
-          pxStarShape(st.x, st.y, st.r, st.rot);
-          c.restore();
-          if (!st.defl && Math.abs(st.x - px.samX) < 26 && Math.abs(st.y - px.samY) < H * 0.18) {
-            st.defl = true; st.vx = -st.vx * 0.55; st.vy = -260 - Math.random() * 120;
-            pxBurst(st.x, st.y, "#ffe98a", 12);
-            pxFlare(st.x, st.y, 0.7); // near-miss flare as it ricochets off him
-          }
-        }
-        // the prompt star: timed to arrive exactly as its window empties
-        var ps = px.pstar;
-        if (ps) {
-          if (ps.state === "fly") {
-            var pr = Math.min(1, (now - ps.t0) / ps.dur);
-            // the flight bows out on a curved arc (perpendicular sine bow),
-            // still arriving exactly as the prompt window empties
-            var fdx = ps.tx - ps.sx, fdy = ps.ty - ps.sy;
-            var fln = Math.sqrt(fdx * fdx + fdy * fdy) || 1;
-            var bow = Math.sin(pr * Math.PI) * (ps.curve || 0);
-            var nx = ps.sx + fdx * pr + (-fdy / fln) * bow;
-            var ny = ps.sy + fdy * pr + (fdx / fln) * bow;
-            ps.vx = dt > 0 ? (nx - ps.x) / dt : 0; ps.vy = dt > 0 ? (ny - ps.y) / dt : 0;
-            ps.x = nx; ps.y = ny; ps.rot += dt * 16;
-            ps.trail.push({ x: ps.x, y: ps.y });
-            if (ps.trail.length > 18) ps.trail.shift();
-            if (pr >= 1) { pxBurst(ps.tx, ps.ty, "#ff8080", 14); pxFlare(ps.tx, ps.ty, 1.15, "255,130,130"); px.pstar = null; }
-          } else if (ps.state === "pass") {
-            ps.x += ps.vx * dt; ps.y += ps.vy * dt; ps.rot += dt * 16;
-            ps.trail.push({ x: ps.x, y: ps.y });
-            if (ps.trail.length > 18) ps.trail.shift();
-            if (ps.x < -30 || ps.x > W + 30 || ps.y < -30 || ps.y > H + 30) {
-              pxBurst(Math.max(5, Math.min(W - 5, ps.x)), Math.max(8, Math.min(H - 8, ps.y)), "#c4b5fd", 8);
-              px.pstar = null;
-            }
-            else if (now - ps.t0 > 300) px.pstar = null;
-          } else if (ps.state === "deflect") {
-            ps.x += ps.vx * dt; ps.y += ps.vy * dt; ps.vy += 900 * dt; ps.rot += dt * 20;
-            ps.trail.push({ x: ps.x, y: ps.y });
-            if (ps.trail.length > 18) ps.trail.shift();
-            if (ps.y > H + 16) { pxBurst(ps.x, H - 8, "#ffe98a", 10); px.pstar = null; }
-            else if (now - ps.t0 > 420) px.pstar = null;
-          }
-          if (px.pstar) {
-            // the prompt star's trail: a long glowing streak with a hot core
-            c.save();
-            c.globalCompositeOperation = "lighter";
-            c.lineCap = "round";
-            for (var qi = 1; qi < ps.trail.length; qi++) {
-              var qp0 = ps.trail[qi - 1], qp = ps.trail[qi], qf = qi / ps.trail.length;
-              c.strokeStyle = "rgba(255,110,110," + (qf * 0.38) + ")";
-              c.lineWidth = ps.r * 1.05 * qf;
-              c.beginPath(); c.moveTo(qp0.x, qp0.y); c.lineTo(qp.x, qp.y); c.stroke();
-              c.strokeStyle = "rgba(255,236,236," + (qf * 0.55) + ")";
-              c.lineWidth = ps.r * 0.36 * qf;
-              c.beginPath(); c.moveTo(qp0.x, qp0.y); c.lineTo(qp.x, qp.y); c.stroke();
-            }
-            c.restore();
-            c.save();
-            c.shadowColor = "rgba(255,120,120,.9)"; c.shadowBlur = 12;
-            pxStarShape(ps.x, ps.y, ps.r, ps.rot);
-            c.restore();
-          }
-        }
-        // sparks
-        px.parts = px.parts.filter(function (p) { return p.life > 0; });
-        for (var pi2 = 0; pi2 < px.parts.length; pi2++) {
-          var pp = px.parts[pi2];
-          pp.x += pp.vx * dt; pp.y += pp.vy * dt; pp.vy += 340 * dt; pp.life -= dt * 1.6;
-          c.globalAlpha = Math.max(0, pp.life); c.fillStyle = pp.col;
-          c.fillRect(pp.x - 2, pp.y - 2, 4, 4);
-        }
-        c.globalAlpha = 1;
-        // cinematic layer: impact flashes and speed-line flares ride on top
-        pxDrawFlashes(now);
-        pxDrawFlares(now);
-        // segment crossfade: the old angle's last frame melts away
-        if (px.fade > 0 && px.snap) {
-          c.save();
-          c.globalAlpha = Math.max(0, px.fade);
-          c.drawImage(px.snap, 0, 0, W, H);
-          c.restore();
-          px.fade -= dt / 0.45;
-        }
-      }
-      function startTrapParallax() {
-        if (px.on) return;
-        px.on = true;
-        px.order = rollTrapOrder();
-        px.idx = 0;
-        px.segStart = performance.now();
-        px.lastTs = performance.now();
-        px.stars = []; px.parts = []; px.pstar = null; px.mode = "run"; px.fade = 0;
-        px.flares = []; px.flashes = [];
-        pxResize();
-        trapCanvas.classList.add("on");
-        cancelAnimationFrame(px.raf);
-        px.raf = requestAnimationFrame(pxLoop);
-      }
-      function stopTrapParallax() {
-        if (!px.on && !trapCanvas.classList.contains("on")) return;
-        px.on = false;
-        cancelAnimationFrame(px.raf);
-        trapCanvas.classList.remove("on");
-        px.pstar = null; px.stars = []; px.parts = []; px.flares = []; px.flashes = [];
       }
 
       /* ================= face-off battle film: chained segments =================
@@ -1587,170 +915,19 @@
         }
       }
 
-      /* ================= trap room: dodge cutaway films =================
-         A caught DODGE prompt cuts away to one of the five dodge clips,
-         picked fresh at random and never the same clip twice in a row.
-         The trap film keeps rolling underneath; the next prompt is only
-         scheduled once the cutaway fades back. */
-      var lastDodgeClip = -1;
-      function stopDodgeFilms() {
-        for (var i = 0; i < dodgeVids.length; i++) {
-          dodgeVids[i].classList.remove("on");
-          try { dodgeVids[i].pause(); } catch (e) {}
-        }
-      }
-      function playDodgeCutaway(done) {
-        var idx = lastDodgeClip;
-        while (idx === lastDodgeClip) idx = Math.floor(Math.random() * dodgeVids.length);
-        lastDodgeClip = idx;
-        var v = dodgeVids[idx];
-        for (var i = 0; i < dodgeVids.length; i++) {
-          if (i !== idx) { dodgeVids[i].classList.remove("on"); try { dodgeVids[i].pause(); } catch (e) {} }
-        }
-        try { v.currentTime = 0; } catch (e) {}
-        v.classList.add("on");
-        var p = v.play(); if (p && p.catch) p.catch(function () {});
-        later(function () {
-          v.classList.remove("on");
-          later(function () { try { v.pause(); } catch (e) {} }, 350);
-          done();
-        }, 1800);
-      }
-
-      /* ================= trap room: BLOCK shield prompts =================
-         On a BLOCK prompt the emblem shield pops up at a fully random
-         on-screen position and IS the prompt: tap the shield itself before
-         its gold ring runs out. */
-      var blk = null, blkRafId = 0;
-      function cancelShieldAnims() {
-        if (!shieldEl.getAnimations) return;
-        var a = shieldEl.getAnimations();
-        for (var i = 0; i < a.length; i++) { try { a[i].cancel(); } catch (e) {} }
-      }
-      function stopBlockCue() {
-        blk = null;
-        cancelAnimationFrame(blkRafId);
-        cancelShieldAnims();
-        shieldEl.classList.remove("on");
-        shieldEl.classList.remove("danger");
-      }
-      function placeShieldAt(x, y) {
-        var W = window.innerWidth, H = window.innerHeight;
-        var w = shieldEl.offsetWidth || 190, h = shieldEl.offsetHeight || 224;
-        var margin = 10, topClear = 118;
-        var minX = margin + w / 2, maxX = W - margin - w / 2;
-        var minY = topClear + h / 2, maxY = H - margin - h / 2;
-        if (maxX < minX) { minX = maxX = W / 2; }
-        if (maxY < minY) { minY = maxY = (topClear + H) / 2; }
-        var px = Math.max(minX, Math.min(maxX, x));
-        var py = Math.max(minY, Math.min(maxY, y));
-        shieldEl.style.left = px + "px";
-        shieldEl.style.top = py + "px";
-        return { x: px, y: py };
-      }
-      function startBlockCue() {
-        if (segment !== "trap") return;
-        cancelShieldAnims();
-        shieldEl.classList.remove("danger");
-        blockRing.style.stroke = "#f2c14e";
-        blockRing.style.strokeDashoffset = "0";
-        shieldEl.classList.add("on");
-        // fully random on-screen spot, re-rolled every prompt, like the chase
-        var pos = placeShieldAt(
-          window.innerWidth * (0.12 + Math.random() * 0.76),
-          window.innerHeight * (0.28 + Math.random() * 0.58)
-        );
-        blk = { start: performance.now(), dur: 700, x: pos.x, y: pos.y, faceoff: false, attacker: -1 };
-        pxLaunchPromptStar("block", pos.x, pos.y, blk.dur); // one live star streaks at the shield
-        fireSfx(whooshEl);
-        cancelAnimationFrame(blkRafId);
-        blkRafId = requestAnimationFrame(blockTick);
-      }
-      function blockTick(now) {
-        if (!blk) return;
-        var remain = 1 - (now - blk.start) / blk.dur;
-        if (remain <= 0) { resolveBlock(false); return; }
-        blockRing.style.strokeDashoffset = String(RING_C * (1 - remain));
-        if (remain < 0.35) {
-          shieldEl.classList.add("danger");
-          blockRing.style.stroke = "#ff4040";
-        }
-        blkRafId = requestAnimationFrame(blockTick);
-      }
-      function flingShield(x, y) {
-        // catch-and-fling: off the nearest edge with a fast spin, ~450ms
-        var W = window.innerWidth, H = window.innerHeight;
-        var m = Math.min(x, W - x, y, H - y);
-        var dist = Math.max(W, H) * 0.75 + 220;
-        var dx = 0, dy = 0;
-        if (m === x) dx = -dist; else if (m === W - x) dx = dist;
-        else if (m === y) dy = -dist; else dy = dist;
-        var spin = (Math.random() < 0.5 ? -1 : 1) * (540 + Math.random() * 360);
-        var anim = shieldEl.animate([
-          { transform: "translate(-50%,-50%) translate(0px,0px) rotate(0deg)", opacity: 1 },
-          { transform: "translate(-50%,-50%) translate(" + Math.round(dx * 0.7) + "px," + Math.round(dy * 0.7) + "px) rotate(" + Math.round(spin * 0.7) + "deg)", opacity: 1, offset: 0.7 },
-          { transform: "translate(-50%,-50%) translate(" + dx + "px," + dy + "px) rotate(" + spin + "deg)", opacity: 0, offset: 1 }
-        ], { duration: 450, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
-        function hideShield() { shieldEl.classList.remove("on"); try { anim.cancel(); } catch (e) {} }
-        if (anim && anim.finished) anim.finished.then(hideShield).catch(hideShield);
-        else later(function () { shieldEl.classList.remove("on"); }, 480);
-      }
-      function resolveBlock(ok) {
-        if (!blk) return;
-        var bx = blk.x, by = blk.y;
-        blk = null;
-        cancelAnimationFrame(blkRafId);
-        if (ok) {
-          totalDodges++;
-          segDodges++;
-          sparkEl.style.left = bx + "px";
-          sparkEl.style.top = by + "px";
-          sparkEl.classList.remove("pop"); void sparkEl.offsetWidth; sparkEl.classList.add("pop");
-          fireSfx(clangEl);
-          pxBlockCaught(bx, by); // the live star deflects off the shield in sparks
-          flingShield(bx, by);
-          updateHud();
-          later(startTrapPrompt, nextGap());
-        } else {
-          // the star gets through: exactly a missed trap prompt
-          shieldEl.classList.remove("on");
-          shieldEl.classList.remove("danger");
-          hits++;
-          hurt.classList.remove("pop"); void hurt.offsetWidth; hurt.classList.add("pop");
-          stage.classList.remove("shaking"); void stage.offsetWidth; stage.classList.add("shaking");
-          vignette.classList.add("pulse");
-          later(function () { vignette.classList.remove("pulse"); }, 190);
-          sfxStarHit();
-          pxPromptMissed(); // the star carries on from the shield into him
-          updateHud();
-          if (hits >= MAX_HITS) {
-            failCause = segment;
-            later(failScene, 450);
-            return;
-          }
-          later(startTrapPrompt, nextGap());
-        }
-      }
-
-      /* Segment lengths: first chase is exactly 10; the trap room is exactly
-         18 on every visit (~30s of barrage at the 1s prompt pace). Later
-         chases roll a little around the base, fresh every time. */
+      /* Segment lengths: the first chase is exactly 10; later chases
+         roll a little around the base, fresh every time. */
       function rollSegNeed(type) {
-        if (type === "chase") {
-          chaseCount++;
-          if (chaseCount === 1) return 10;
-          return 9 + Math.floor(Math.random() * 4); // 9-12
-        }
-        trapCount++;
-        return 18;
+        chaseCount++;
+        if (chaseCount === 1) return 10;
+        return 9 + Math.floor(Math.random() * 4); // 9-12
       }
 
       /* Random gap before the next prompt — never a metronome. In the chase
          the pressure never lets up: the next prompt follows a catch almost
          immediately (a few hundred ms at most). */
       function nextGap() {
-        if (segment === "chase" || segment === "trap") return 120 + Math.random() * 280; // 0.12s - 0.4s
-        return 600 + Math.random() * 1000; // 0.6s - 1.6s, re-rolled every prompt
+        return 120 + Math.random() * 280; // 0.12s - 0.4s, re-rolled every prompt
       }
 
       function startSequence(preserveRun) {
@@ -1765,14 +942,10 @@
         primeVideo(vidClosed);
         primeVideo(vidGlow);
         primeVideo(vidBurst);
-        primeVideo(trapEntryVid);
-        for (var tpi = 0; tpi < trapVids.length; tpi++) primeVideo(trapVids[tpi]);
-        for (var pi = 0; pi < dodgeVids.length; pi++) primeVideo(dodgeVids[pi]);
         for (var fi = 0; fi < foBattle.length; fi++) primeVideo(foBattle[fi]);
         primeAudioEl(musTrack); primeAudioEl(stepsEl); primeAudioEl(whooshEl); primeAudioEl(clangEl); primeAudioEl(grabEl);
         titleUi.classList.add("hidden");
         endUi.classList.add("hidden");
-        layerTrap.classList.remove("on");
         layerFaceoff.classList.remove("on");
         layerVista.classList.remove("on");
         try { vistaVid.pause(); } catch (e) {}
@@ -1840,11 +1013,8 @@
       function enterChase(withLabel) {
         // cut to the chase film, looping, QTEs over it
         state = "chase";
-        phase = cycleChase === 0 ? 0 : 2;
-        cycleChase++;
-        stopTrapFilm();
+        phase = 0;
         layerDoor.classList.remove("on");
-        layerTrap.classList.remove("on");
         layerFaceoff.classList.remove("on");
         layerVista.classList.remove("on");
         clearSegmentFx();
@@ -1858,52 +1028,14 @@
         later(startQte, withLabel ? 1100 : 1000);
       }
 
-      function enterTrap() {
-        // teleport flash cut to the trap room entry film: the chamber is
-        // alive from the first frame, then the running segments take over
-        state = "trap";
-        phase = 1;
-        flashTeleport();
-        try { vidChase.pause(); } catch (e) {}
-        layerChase.classList.remove("on");
-        layerFaceoff.classList.remove("on");
-        layerTrap.classList.add("on");
-        playTrapEntry();
-        startRunSound();
-        flashSegLabel("TRAP ROOM");
-        segNeed = rollSegNeed("trap");
-        beginSegment("trap");
-        later(beginTrapRunThrough, 1200);
-      }
-
-      /* The trap room is a live PARALLAX quick-time segment (2026-12-28,
-         superseding the run-through): at the beat where the entry film
-         settles, the parallax canvas fades in over it and the four camera
-         angles chain in random order across a ~32-second survival while
-         live stars streak in and DODGE / BLOCK prompts pop at the chase's
-         own almost-impossible tuning. Survive the clock and the room
-         hands off to the chase exactly like a cleared room did; 3 hits
-         fails it first. */
-      var TRAP_ROOM_MS = 32000;
-      function beginTrapRunThrough() {
-        if (state !== "trap") return;
-        startTrapParallax();
-        later(startTrapPrompt, 250);
-        later(function () {
-          if (state === "trap") { stopQte(); advanceSegment(); }
-        }, TRAP_ROOM_MS);
-      }
-
       function enterFaceoff() {
         // flash cut to the face-off: the chained battle films are the scene
         // from the first frame — there is no still underneath the fight
         state = "faceoff";
-        phase = 3;
+        phase = 1;
         flashTeleport();
         try { vidChase.pause(); } catch (e) {}
-        stopTrapFilm();
         layerChase.classList.remove("on");
-        layerTrap.classList.remove("on");
         layerFaceoff.classList.add("on");
         stopRunSound();
         flashSegLabel("FACE-OFF");
@@ -1931,14 +1063,12 @@
       function clearSegmentFx() {
         faceoffUi.classList.remove("on");
         starsBox.innerHTML = "";
-        stopBlockCue();
         haltFaceoff();
       }
 
-      /* ================= trap room: shuriken =================
-         No drawn path of any kind: every trap-room prompt — DODGE and
-         BLOCK alike — pops at a fully random on-screen position, exactly
-         like the chase's prompts. */
+      /* ================= face-off: shuriken =================
+         A wave of drawn stars flies across in time with a star zombie's
+         throw, biased to cross near the prompt it rides with. */
       var starSeq = 0;
       function shurikenSvg(size) {
         starSeq++;
@@ -1955,7 +1085,6 @@
           '<circle cx="50" cy="50" r="4" fill="#454e58"/></svg>';
       }
       function spawnStars(tx, ty) {
-        if (segment === "trap") return; // the trap room has no gameplay stars (2026-12-28)
         // a wave of stars from random walls, flying across in time with the prompt
         var W = window.innerWidth, H = window.innerHeight;
         var count = 2 + Math.floor(Math.random() * 3); // 2-4 per wave
@@ -1989,8 +1118,7 @@
             else later(function () { d.remove(); }, dur + 600);
           })(i);
         }
-        // trap room: the real star-streak whoosh; the face-off keeps its synth cue
-        if (segment === "trap") fireSfx(whooshEl); else sfxStarFly();
+        sfxStarFly();
       }
 
       /* ================= face-off zombie fx ================= */
@@ -2378,30 +1506,14 @@
         document.getElementById("qte-label").textContent = "DODGE!";
         qteEl.classList.remove("danger");
         qteEl.classList.add("on");
-        var pos = placeQteRandom(); // fully random spot, chase and trap alike
+        var pos = placeQteRandom(); // fully random spot, re-rolled every prompt
         qteRing.style.stroke = "#3dff7a";
         qteRing.style.strokeDashoffset = "0";
-        if (segment === "trap") {
-          // the trap prompt rides a live star: it streaks in from a wall
-          // and reaches him exactly as the 0.7s ring empties
-          var sp = pxSamuraiPos();
-          pxLaunchPromptStar("dodge", sp.x, sp.y, qte.dur);
-          fireSfx(whooshEl);
-        } else {
-          sfxWhoosh();
-        }
+        sfxWhoosh();
         cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(qteTick);
       }
 
-      /* Trap-room prompt scheduler: every prompt is rolled fresh — about
-         60% DODGE prompts, 40% BLOCK shield prompts — at the chase's own
-         almost-impossible tuning (0.7s windows, 120-400ms gaps, 3 hits). */
-      function startTrapPrompt() {
-        if (state !== "trap" || segment !== "trap") return;
-        if (Math.random() < 0.4) startBlockCue();
-        else startQte();
-      }
       function qteTick(now) {
         if (!qte) return;
         var remain = 1 - (now - qte.start) / qte.dur;
@@ -2418,7 +1530,6 @@
         cancelAnimationFrame(rafId);
         qteEl.classList.remove("on");
         qteEl.classList.remove("danger");
-        stopBlockCue();
       }
       function resolveQte(ok) {
         if (!qte) return;
@@ -2434,7 +1545,7 @@
           stage.classList.remove("shaking"); void stage.offsetWidth; stage.classList.add("shaking");
           vignette.classList.add("pulse");
           later(function () { vignette.classList.remove("pulse"); }, 190);
-          if (segment === "trap") { sfxStarHit(); pxPromptMissed(); } else fireSfx(grabEl);
+          fireSfx(grabEl);
         }
         updateHud();
         if (hits >= segLimit()) {
@@ -2442,23 +1553,15 @@
           later(segment === "chase" ? eatenScene : failScene, 450);
           return;
         }
-        if (ok && segment === "trap") {
-          // a caught trap dodge: he plays the dodge frames for the current
-          // camera angle while the prompt's star streaks past him
-          pxDodgeCaught();
-          later(startTrapPrompt, nextGap());
-          return;
-        }
-        if (segment !== "trap" && segDodges >= segNeed) {
+        if (segDodges >= segNeed) {
           later(advanceSegment, 350);
           return;
         }
-        later(segment === "trap" ? startTrapPrompt : startQte, nextGap());
+        later(startQte, nextGap());
       }
       function advanceSegment() {
-        if (segment === "chase" && phase === 0) enterTrap();
-        else if (segment === "trap") enterChase(true);
-        else if (segment === "chase") enterFaceoff();
+        // the chase hands straight to the face-off — there is nothing between
+        if (segment === "chase") enterFaceoff();
       }
 
       /* ---- QTE input: tap the prompt, swipe its way, or arrow keys ---- */
@@ -2496,12 +1599,6 @@
         }
         return null;
       }
-      /* The shield IS the block prompt: only a press on the shield itself
-         counts, and it never leaks into the stage's dodge tap/swipe handling. */
-      shieldEl.addEventListener("pointerdown", function (e) {
-        e.stopPropagation();
-        if (state === "trap" && blk) resolveBlock(true);
-      });
       var touchStart = null;
       stage.addEventListener("pointerdown", function (e) {
         touchStart = { x: e.clientX, y: e.clientY };
@@ -2553,11 +1650,6 @@
           }
           return;
         }
-        if (blk) {
-          // block prompts answer only to Space / Enter on desktop
-          if (k === " " || k === "Enter") { resolveBlock(true); e.preventDefault(); }
-          return;
-        }
         if (!qte) return;
         if (k === " " || k === "Enter") { pressCue(); e.preventDefault(); return; }
         var dir = null;
@@ -2596,10 +1688,9 @@
       }
 
       function failScene() {
-        // trap room / face-off fail: straight to the fail card, same stakes
+        // face-off fail: straight to the fail card, same stakes
         state = "end";
         stopQte();
-        stopTrapFilm();
         haltFaceoff();
         runSecs = Math.round((performance.now() - runStart) / 1000);
         endGame(false);
@@ -2627,7 +1718,6 @@
         state = "end";
         hud.classList.remove("on");
         stopRunSound();
-        stopTrapFilm();
         clearSegmentFx();
         vignette.className = "";
         vignette.id = "vignette";
@@ -2640,7 +1730,7 @@
           title.className = "game-title";
           title.id = "end-title";
           sub.innerHTML = "&mdash; FACE-OFF CLEARED &mdash;";
-          body.textContent = "All three special zombies are down — fire sword, ninja stars and karate beaten in their own styles. You cut through the chase, ran the trap room end to end, and beat the face-off, and the dimension is still standing open ahead of you. Finish here, or keep running the loop: it never deals the same run twice.";
+          body.textContent = "All three special zombies are down — fire sword, ninja stars and karate beaten in their own styles. You cut through the chase and beat the face-off, and the dimension is still standing open ahead of you. Finish here, or keep running the loop: it never deals the same run twice.";
           retryBtn.style.display = "none";
           successBtns.classList.remove("hidden");
           faceoffFail = false;
@@ -2650,10 +1740,7 @@
           title.className = "game-title eaten";
           title.id = "end-title";
           faceoffFail = failCause === "faceoff";
-          if (failCause === "trap") {
-            sub.innerHTML = "&mdash; SENT BACK TO FIGHT HER AGAIN &mdash;";
-            body.textContent = "Three star hits — the trap room's walls found their mark and the room kept you. Fail the loop and it's back to Dungeon 1: the whole run starts over.";
-          } else if (failCause === "faceoff") {
+          if (failCause === "faceoff") {
             sub.innerHTML = "&mdash; BACK TO THE BEGINNING &mdash;";
             body.textContent = "Three hits taken — the three special zombies beat you: the fire sword, the ninja stars and the karate combination were too much. The whole demo starts over from the beginning.";
           } else {
@@ -2672,7 +1759,7 @@
       function resetRunTotals() {
         totalDodges = 0; segDodges = 0; hits = 0; runSecs = 0;
         phase = 0; segment = "chase";
-        chaseCount = 0; trapCount = 0; cycleChase = 0;
+        chaseCount = 0;
         zombies = [3, 3, 3]; zombiesDown = 0; currentStriker = -1;
         foZ = [
           { steps: [], idx: 0, busy: false },
@@ -2699,11 +1786,9 @@
         try { vidChase.pause(); } catch (e) {}
         try { vidChomp.pause(); } catch (e) {}
         try { vidClosed.pause(); vidGlow.pause(); vidBurst.pause(); } catch (e) {}
-        stopTrapFilm();
         var vp = vistaVid.play(); if (vp && vp.catch) vp.catch(function () {});
         layerDoor.classList.remove("on");
         layerChase.classList.remove("on");
-        layerTrap.classList.remove("on");
         layerFaceoff.classList.remove("on");
         layerChomp.classList.remove("on");
         clearSegmentFx();
@@ -2723,20 +1808,10 @@
       window.__D7DBG = {
         state: function () { return state; },
         segment: function () { return segment; },
-        trap: function () {
-          return {
-            on: px.on, angle: px.order.length ? pxAngle() : null, idx: px.idx,
-            order: px.order.map(function (i) { return PX_ANGLES[i]; }),
-            hits: hits, dodges: segDodges, pstar: !!px.pstar, ambient: px.stars.length
-          };
+        mus: function () {
+          return { src: musTrack.getAttribute("src"), paused: musTrack.paused, volume: musTrack.volume, loop: musTrack.loop };
         },
-        trapPrompt: function () {
-          if (qte) return { kind: qte.kind, dur: qte.dur, start: qte.start };
-          if (blk) return { kind: "block", dur: blk.dur, start: blk.start };
-          return null;
-        },
-        trapNextSeg: function () { if (px.on) pxAdvanceSeg(performance.now()); },
-        trapEndNow: function () { if (state === "trap") { stopQte(); advanceSegment(); } }
+        chaseClear: function () { if (state === "chase") { stopQte(); advanceSegment(); } }
       };
 
       document.getElementById("start-btn").addEventListener("click", function () { startSequence(false); });
@@ -2748,11 +1823,10 @@
       });
       document.getElementById("finish-btn").addEventListener("click", showTitle);
       document.getElementById("keep-btn").addEventListener("click", function () {
-        // loop the whole sequence again — door, chase, trap room, running, face-off —
+        // loop the whole sequence again — door, chase, face-off —
         // with the running DODGED total (and segment counters) carried over untouched
         endUi.classList.add("hidden");
         phase = 0;
-        cycleChase = 0;
         startSequence(true);
       });
     })();
